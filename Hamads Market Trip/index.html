@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Hamad's Market Trip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b1d14;font-family:'Century Gothic',CenturyGothic,'Didact Gothic',AppleGothic,sans-serif;color:#3b2414;touch-action:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:absolute;width:1600px;height:900px;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#f6e7cf}
+.abs{position:absolute}
+.scr{position:absolute;inset:0;display:none}
+.scr.on{display:block}
+img{-webkit-user-drag:none;pointer-events:none}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.btn{position:absolute;border:0;border-radius:28px;font:inherit;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(#ffb02e,#f07d12);box-shadow:0 6px 0 #b4550a,0 10px 18px rgba(0,0,0,.25);text-shadow:0 2px 0 rgba(0,0,0,.2);transition:transform .08s}
+.btn:active,.btn.pr{transform:translateY(4px);box-shadow:0 2px 0 #b4550a,0 4px 8px rgba(0,0,0,.25)}
+.btn.g{background:linear-gradient(#7fd85a,#3ea52b);box-shadow:0 6px 0 #2a7a1c,0 10px 18px rgba(0,0,0,.25)}
+.btn.b{background:linear-gradient(#6cc4ff,#2b86e0);box-shadow:0 6px 0 #1b5ea6,0 10px 18px rgba(0,0,0,.25)}
+.btn.p{background:linear-gradient(#ff8fc0,#e2508f);box-shadow:0 6px 0 #a42e62,0 10px 18px rgba(0,0,0,.25)}
+.btn.w{background:linear-gradient(#fffaf0,#f1dfc0);color:#6b3d17;text-shadow:none;box-shadow:0 6px 0 #c9a77a,0 10px 18px rgba(0,0,0,.2)}
+.btn[disabled]{filter:grayscale(.8) brightness(.9);opacity:.7}
+.ibtn{position:absolute;width:74px;height:74px;border-radius:50%;border:0;background:rgba(255,250,240,.95);box-shadow:0 5px 0 #c9a77a,0 8px 14px rgba(0,0,0,.25);font-size:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#6b3d17}
+.ibtn:active{transform:translateY(3px);box-shadow:0 2px 0 #c9a77a}
+.pill{position:absolute;height:62px;border-radius:31px;background:rgba(255,250,240,.95);box-shadow:0 4px 0 #c9a77a,0 8px 14px rgba(0,0,0,.2);display:flex;align-items:center;gap:8px;padding:0 20px 0 8px;font-weight:700;font-size:32px;color:#6b3d17}
+.pill img{width:48px;height:48px;object-fit:contain}
+.panel{background:linear-gradient(#fff9ee,#f6e3c4);border-radius:34px;box-shadow:0 0 0 6px #e2b77d,0 0 0 12px #a0622c,0 20px 40px rgba(0,0,0,.35)}
+.modal{position:absolute;inset:0;background:rgba(40,22,8,.55);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.title{font-weight:700;color:#7a3e10;text-align:center}
+#credit{position:absolute;bottom:4px;right:14px;text-align:right;font-size:18px;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none;z-index:90;font-weight:600}
+.fly{position:absolute;z-index:60;pointer-events:none;transition:transform .55s cubic-bezier(.4,-.2,.6,1),opacity .55s}
+.pop{position:absolute;z-index:61;pointer-events:none;font-weight:700;font-size:44px;color:#fff;text-shadow:0 3px 0 #b4550a,0 0 10px rgba(0,0,0,.3);animation:up 1.2s forwards}
+@keyframes up{0%{transform:translateY(10px) scale(.5);opacity:0}20%{transform:none;opacity:1}100%{transform:translateY(-110px);opacity:0}}
+.spark{position:absolute;z-index:62;pointer-events:none;width:22px;height:22px;border-radius:50%}
+#hint{position:absolute;z-index:70;font-size:80px;pointer-events:none;display:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+#hint.on{display:block;animation:tap 1.1s infinite}
+@keyframes tap{0%,100%{transform:translate(0,0)}50%{transform:translate(-10px,18px) scale(.9)}}
+#toast{position:absolute;left:0;right:0;top:300px;margin:auto;width:max-content;max-width:1100px;padding:18px 44px;border-radius:40px;background:#fff8ea;box-shadow:0 0 0 6px #f2b13a,0 16px 30px rgba(0,0,0,.35);font-size:52px;font-weight:700;color:#c2560e;z-index:80;display:none;text-align:center}
+#toast.on{display:block;animation:pin .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pin{0%{transform:scale(.3)}}
+#rot{position:absolute;inset:0;background:#2b1d14;color:#fff;display:none;z-index:999;align-items:center;justify-content:center;flex-direction:column;font-size:28px;text-align:center;padding:30px}
+#load{position:absolute;inset:0;z-index:100;background:#f6e7cf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+#lbar{width:700px;height:34px;border-radius:17px;background:#e8cfa8;overflow:hidden;box-shadow:inset 0 3px 6px rgba(0,0,0,.15)}
+#lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb02e,#7fd85a);transition:width .2s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+@keyframes hop{30%{transform:translateY(-34px) scale(.97,1.04)}60%{transform:translateY(0) scale(1.04,.96)}}
+@keyframes drop{0%{transform:translateY(-60px) scale(.6)}100%{transform:none}}
+.grid{position:absolute;left:60px;right:60px;top:150px;bottom:40px;overflow-y:auto;display:grid;gap:22px;align-items:start;align-content:start;padding:10px 10px 30px;touch-action:pan-y}
+.card{position:relative;background:#fffaf0;border-radius:24px;box-shadow:0 5px 0 #e2c497,0 8px 14px rgba(0,0,0,.15);text-align:center;padding:10px 8px 14px;cursor:pointer}
+.card img{width:120px;height:120px;object-fit:contain}
+.card .n{font-size:26px;font-weight:700;color:#6b3d17}
+.card .pr{margin-top:6px;display:inline-flex;align-items:center;gap:4px;font-size:26px;font-weight:700;color:#c2560e}
+.card .pr img{width:34px;height:34px}
+.card.own{background:#e5f7da}
+.card.own .pr{color:#3ea52b}
+.card.lock img{filter:brightness(0) opacity(.25)}
+.card .hl{position:absolute;right:10px;top:8px;font-size:30px}
+.stabs{position:absolute;left:60px;top:96px;display:flex;gap:10px}
+.stabs .tab{border-radius:20px;height:54px}
+.hdr{position:absolute;left:0;right:0;top:18px;text-align:center;font-size:58px;font-weight:700;color:#fff;text-shadow:0 4px 0 #7a3e10,0 8px 18px rgba(0,0,0,.4)}
+.wtile{display:inline-flex;align-items:center;justify-content:center;min-width:90px;height:84px;padding:0 22px;margin:8px;border-radius:20px;background:#fff;box-shadow:0 6px 0 #d8b98c,0 8px 12px rgba(0,0,0,.15);font-size:44px;font-weight:700;color:#4a2a12;cursor:pointer}
+.wtile.used{visibility:hidden}
+.wtile.bad{animation:shake .4s;background:#ffd9d0}
+#sLine{min-height:110px;margin:10px 30px;padding:10px;border-radius:24px;background:#fff3dc;border:4px dashed #e5b878;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;font-size:46px;font-weight:700;color:#4a2a12}
+#sLine span{margin:0 8px}
+#sLine .cap{color:#e2508f}
+#sLine .dot{color:#2b86e0}
+.blend{position:absolute;bottom:60px;width:300px;height:330px;cursor:pointer}
+.blend img{position:absolute;bottom:0;left:0;right:0;margin:auto;height:300px}
+.blend b{position:absolute;left:0;right:0;top:-8px;text-align:center;font-size:62px;color:#fff;text-shadow:0 4px 0 #7a3e10,0 0 12px rgba(0,0,0,.5);z-index:2}
+.word{position:absolute;padding:14px 30px;border-radius:26px;background:#fff;box-shadow:0 6px 0 #d8b98c,0 10px 16px rgba(0,0,0,.2);font-size:46px;font-weight:700;color:#4a2a12;cursor:grab;touch-action:none;transition:left .3s,top .3s,transform .2s}
+.word.sel{box-shadow:0 0 0 6px #ffd34d,0 6px 0 #d8b98c;transform:scale(1.08)}
+
+.tab{height:58px;padding:0 18px;border-radius:20px;background:#e8c597;color:#7a4a1e;font-size:26px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer}
+.tab.on{background:#fff6e6;color:#c2560e}
+/* shop */
+#seller{position:absolute;width:560px;height:560px;left:520px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+#seller img{position:absolute;left:0;right:0;bottom:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;transform-origin:50% 100%}
+#seller.idle img{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.012,.988)}}
+#seller.hop img{animation:hop .5s}
+#counter{position:absolute;left:0;right:0;bottom:0;background-size:1600px 900px;background-position:bottom center;pointer-events:none}
+.bub{position:absolute;padding:18px 26px;background:#fff;border-radius:32px;box-shadow:0 10px 0 rgba(0,0,0,.08),0 14px 30px rgba(0,0,0,.25);font-size:36px;font-weight:600;line-height:1.25;color:#3b2414;z-index:8;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s;max-width:560px}
+.bub.hide{transform:scale(.3);opacity:0;pointer-events:none}
+#sbub{left:1040px;top:70px;transform-origin:0 70%}
+#sbub:before{content:'';position:absolute;left:-30px;top:60px;border:20px solid transparent;border-right:32px solid #fff;border-left:0}
+#hbub{left:240px;top:560px;transform-origin:0 100%;background:#e9f6ff;max-width:640px}
+#hbub:before{content:'';position:absolute;left:-28px;bottom:26px;border:18px solid transparent;border-right:30px solid #e9f6ff;border-left:0}
+.bub .rp{position:absolute;right:-22px;top:-22px;width:56px;height:56px;font-size:26px}
+#ham{position:absolute;left:-10px;bottom:-10px;width:270px;height:340px;z-index:9}
+#ham img{position:absolute;bottom:0;left:0;right:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;transform-origin:50% 100%}
+#ham.hop img{animation:hop .5s}
+#list{position:absolute;left:18px;top:92px;width:300px;z-index:7;background:#fffdf5;border-radius:20px;padding:56px 16px 14px;box-shadow:0 0 0 6px #b9824a,0 14px 26px rgba(0,0,0,.3)}
+#list:before{content:'';position:absolute;left:105px;top:-16px;width:90px;height:34px;border-radius:10px;background:linear-gradient(#cfd6dc,#8f99a3);box-shadow:0 3px 0 #69737d}
+#list h3{position:absolute;top:10px;left:0;right:0;margin:0;text-align:center;font-size:28px;color:#c2560e}
+.li{display:flex;align-items:center;gap:8px;height:66px;border-bottom:2px dashed #e5d3b3;font-size:25px;font-weight:600;cursor:pointer;border-radius:12px;padding:0 4px}
+.li img{width:54px;height:54px;object-fit:contain}
+.li .nm{flex:1;line-height:1.05}
+.li .bx{width:44px;height:44px;border:4px solid #7fb05a;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;background:#fff}
+.li.ok .bx{color:#3ea52b}
+.li.no .bx{border-color:#e05050;color:#e05050}
+.li.other{opacity:.45}
+.li.cur{background:#fff1c9;box-shadow:inset 0 0 0 3px #ffbf3b}
+.li.done .nm{text-decoration:line-through;color:#9a8a72}
+#act{position:absolute;left:280px;right:14px;bottom:12px;height:200px;z-index:10;border-radius:30px;background:rgba(255,248,234,.97);box-shadow:0 0 0 5px #d6a066,0 10px 20px rgba(0,0,0,.35);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 20px}
+#act.on{display:flex}
+#act .lbl{font-size:26px;color:#a06a3a;font-weight:600}
+.row{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.slot{min-width:80px;height:72px;border-radius:16px;border:3px dashed #d9b98a;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;padding:0 14px;color:#4a2a12;background:#fffaf0}
+.slot.f{border-style:solid;border-color:#7fd85a;background:#efffe6}
+.tile{height:72px;padding:0 22px;border-radius:18px;background:#fff;box-shadow:0 6px 0 #d8b98c,0 8px 12px rgba(0,0,0,.15);font-size:36px;font-weight:700;color:#4a2a12;display:flex;align-items:center;cursor:pointer}
+.tile.used{visibility:hidden}
+.tile.bad{animation:shake .4s;background:#ffd9d0}
+.choice{position:relative;height:84px;font-size:34px;padding:0 30px}
+.money{position:relative;cursor:pointer;flex:0 0 auto;transition:transform .15s}
+.money:active{transform:scale(.94)}
+.money img{display:block;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
+.money.note img{width:140px;height:72px;object-fit:contain}
+.money.coin img{width:76px;height:76px;object-fit:contain}
+.money small{display:block;text-align:center;font-size:16px;font-weight:700;color:#6b3d17;white-space:nowrap}
+#tray .money small{display:none}
+#tray{position:absolute;left:580px;top:420px;width:500px;height:150px;border-radius:24px;background:rgba(120,72,30,.35);border:4px dashed rgba(255,255,255,.8);z-index:9;display:none;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:6px}
+#tray.on{display:flex}
+#tray .money{transform:scale(.8);margin:-8px}
+#ptag{position:absolute;left:1110px;top:440px;z-index:9;display:none;background:#fff3c4;border-radius:14px;padding:10px 22px;font-size:34px;font-weight:800;color:#7a3e10;box-shadow:0 6px 12px rgba(0,0,0,.25);transform:rotate(4deg)}
+#ptag.on{display:block}
+#basket{position:absolute;right:30px;top:250px;width:150px;z-index:7}
+#basket img{width:150px}
+#basket b{position:absolute;right:-6px;top:-6px;background:#e2508f;color:#fff;border-radius:20px;padding:2px 12px;font-size:26px}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:20}
+#hud>*{pointer-events:auto}
+/* map */
+.spot{position:absolute;cursor:pointer;border-radius:30px}
+.spot .sign{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;padding:10px 26px;border-radius:22px;font-size:32px;font-weight:700;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.25),0 10px 18px rgba(0,0,0,.3)}
+.spot.need .sign{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.12)}}
+.spot.lock{filter:grayscale(1) brightness(.75)}
+.spot.lock .sign:after{content:' 🔒'}
+.spot .cnt{position:absolute;left:50%;transform:translateX(-50%);top:70px;background:#fff;border-radius:16px;padding:2px 12px;font-size:24px;font-weight:700;color:#c2560e;white-space:nowrap}
+#mlist{position:absolute;left:560px;top:340px;width:480px;padding:16px 20px;border-radius:24px;background:rgba(255,253,245,.95);box-shadow:0 0 0 5px #b9824a,0 10px 20px rgba(0,0,0,.3);font-size:26px;z-index:3}
+#mlist .t{font-size:30px;font-weight:700;color:#c2560e;text-align:center;margin-bottom:6px}
+#mlist .r{display:flex;align-items:center;gap:8px;height:46px}
+#mlist img{width:42px;height:42px;object-fit:contain}
+#mlist .s{margin-left:auto;font-size:30px;font-weight:800}
+/* story */
+#stChars{position:absolute;left:0;right:0;bottom:0;height:560px}
+.sc{position:absolute;bottom:-10px;height:520px;transition:filter .2s,transform .2s;transform-origin:50% 100%}
+.sc img{height:100%}
+.sc.dim{filter:brightness(.92) saturate(.9);transform:scale(.97)}
+.sc.talk{transform:scale(1.05)}
+#stBub{left:0;right:0;top:40px;margin:auto;width:max-content;max-width:1200px;text-align:center}
+#stName{display:block;font-size:24px;color:#c2560e;margin-bottom:4px}
+#stNar{position:absolute;left:0;right:0;top:40px;margin:auto;width:max-content;max-width:1200px;background:rgba(40,22,8,.8);color:#fff;font-size:36px;padding:14px 30px;border-radius:20px;display:none;z-index:9}
+.qopt{position:relative;min-width:260px;height:90px;font-size:36px}
+/* who */
+#whoCard{display:flex;align-items:center;justify-content:center;gap:30px;margin:10px 0}
+#whoCard .pp{display:flex;align-items:flex-end}
+#whoCard .pp img{height:190px}
+#whoCard .it{position:relative}
+#whoCard .it img{width:150px;height:150px;object-fit:contain}
+#whoCard .it b{position:absolute;right:-20px;top:-20px;width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff}
+.opt{display:block;width:900px;margin:12px auto;position:relative;height:84px;font-size:36px}
+/* fix */
+.ftile{display:inline-flex;align-items:center;height:80px;padding:0 22px;margin:8px;border-radius:18px;background:#fff;box-shadow:0 6px 0 #d8b98c;font-size:42px;font-weight:700;color:#4a2a12;cursor:pointer}
+.ftile.used{visibility:hidden}
+.ftile.bad{animation:shake .4s;background:#ffd9d0}
+#fLine{min-height:110px;margin:10px 20px;padding:10px;border-radius:24px;background:#fff3dc;border:4px dashed #e5b878;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;font-size:46px;font-weight:700;color:#4a2a12}
+#fLine span{margin:0 8px;padding:0 6px;border-radius:10px}
+#fLine.capmode span{cursor:pointer;background:#fff;box-shadow:0 4px 0 #e0c9a6}
+#fLine .cap{color:#e2508f}
+#fLine .mk{color:#2b86e0}
+/* tags */
+.tg{display:inline-block;padding:12px 22px;margin:8px;border-radius:14px;background:#fff3c4;box-shadow:0 5px 0 #d9b44a;font-size:30px;font-weight:800;color:#7a3e10;cursor:pointer;transform:rotate(-2deg)}
+.tg.sel{box-shadow:0 0 0 6px #e2508f,0 5px 0 #d9b44a}
+.tg.used{visibility:hidden}
+.titem{position:relative;display:inline-block;width:230px;margin:10px;background:#fff;border-radius:22px;padding:12px;box-shadow:0 5px 0 #e2c497;cursor:pointer;vertical-align:top}
+.titem img{width:140px;height:140px;object-fit:contain}
+.titem .slotT{height:56px;border:3px dashed #d9b98a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#7a3e10}
+.titem.okk .slotT{background:#fff3c4;border-style:solid;border-color:#7fd85a}
+#tTitle{position:absolute;left:0;right:0;top:36px;text-align:center;font-size:96px;font-weight:700;color:#fff;text-shadow:0 6px 0 #c2560e,0 10px 0 #7a3e10,0 18px 30px rgba(0,0,0,.4);line-height:1}
+#tSub{position:absolute;left:0;right:0;top:150px;text-align:center;font-size:38px;color:#fff;font-weight:600;text-shadow:0 3px 0 #7a3e10,0 0 12px rgba(0,0,0,.5)}
+#tMade{position:absolute;left:0;right:0;margin:auto;width:max-content;padding:4px 22px;border-radius:20px;background:rgba(122,62,16,.55);top:206px;font-size:28px;color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<div id="load"><div class="title" style="font-size:72px">Hamad's Market Trip</div><div id="lbar"><i></i></div><div id="lmsg" style="font-size:30px;color:#a06a3a">Loading…</div>
+<button class="btn g" id="lgo" style="position:relative;display:none;width:340px;height:110px;font-size:52px">▶ Start</button></div>
+
+<div class="scr" id="sTitle"><div class="bg" style="background-image:url(assets/img/bg_title.jpg)"></div>
+ <div id="tTitle">Hamad's Market Trip</div><div id="tSub">Unit 8 · At The Market</div><div id="tMade">Made by: Saud AlHoli</div>
+ <button class="btn g" id="bPlay" style="left:80px;top:300px;width:400px;height:116px;font-size:56px">▶ Play</button>
+ <button class="btn b" id="bStory" style="left:80px;top:440px;width:400px;height:92px;font-size:38px">📖 Stories</button>
+ <button class="btn p" id="bGames" style="left:80px;top:556px;width:400px;height:92px;font-size:38px">🎮 Games</button>
+ <button class="btn w" id="bBook" style="left:80px;top:672px;width:250px;height:80px;font-size:30px">🧺 My Book</button>
+ <button class="btn w" id="bSet" style="left:345px;top:672px;width:135px;height:80px;font-size:30px">⚙</button>
+ <div class="pill" style="left:80px;top:790px;height:56px;font-size:28px"><img src="assets/sp/star.webp"><span class="cStars">0</span></div>
+ <div class="pill" style="left:250px;top:790px;height:56px;font-size:28px;padding-left:20px">Mission&nbsp;<span class="cMis">1</span></div>
+</div>
+
+<div class="scr" id="sMap"><div class="bg" style="background-image:url(assets/img/bg_map.jpg)"></div>
+ <div id="spots"></div><div id="mlist"></div>
+ <button class="ibtn" id="mapHome" style="left:20px;top:16px">🏠</button>
+ <div class="pill" style="right:20px;top:16px"><img src="assets/sp/star.webp"><span class="cStars">0</span></div>
+</div>
+
+<div class="scr" id="sShop">
+ <div class="bg" id="shBg"></div>
+ <div id="seller"><img id="selImg"></div>
+ <div id="counter"></div>
+ <div id="list"><h3>Shopping List</h3><div id="lrows"></div></div>
+ <div id="basket"><img src="assets/sp/basket.webp"><b id="bCnt">0</b></div>
+ <div class="bub hide" id="sbub"><span id="sTxt"></span><button class="ibtn rp" id="sRep">🔊</button></div>
+ <div class="bub hide" id="hbub"><span id="hTxt"></span></div>
+ <div id="ham"><img id="hamImg"></div>
+ <div id="tray"></div><div id="ptag"></div>
+ <div id="act"></div>
+ <div id="hud"><button class="ibtn" id="shMap" style="left:340px;top:16px">🗺</button><div class="pill" style="left:430px;top:18px;font-size:28px;padding-left:20px" id="shName"></div></div>
+</div>
+
+<div class="scr" id="sStory"><div class="bg" id="stBg"></div><div id="stChars"></div>
+ <div class="bub hide" id="stBub"><span id="stName"></span><span id="stTxt"></span></div><div id="stNar"></div>
+ <div class="row" id="stBtns" style="position:absolute;right:24px;top:20px;z-index:12"><button class="ibtn" id="stRep" style="position:relative">🔁</button><button class="ibtn" id="stSkip" style="position:relative">⏭</button></div>
+</div>
+
+<div class="scr" id="sGame"><div class="bg" id="gBg" style="background:linear-gradient(#ffe2a8,#ffc27a)"></div><div class="hdr" id="gHdr"></div><div id="gArea" style="position:absolute;left:0;right:0;top:110px;bottom:0;text-align:center"></div>
+ <button class="ibtn" id="gHome" style="left:20px;top:16px">🏠</button></div>
+
+<div class="scr" id="sBook"><div class="bg" style="background:linear-gradient(#bfe6ff,#8fcdf5)"></div><div class="hdr">My Market Book</div>
+ <div class="pill" style="right:30px;top:20px;font-size:30px;padding-left:22px"><span id="bkCount"></span></div>
+ <div class="stabs" id="bkTabs"></div><div class="grid" id="bkGrid" style="grid-template-columns:repeat(7,1fr);top:170px"></div>
+ <button class="ibtn" id="bkBack" style="left:24px;top:20px">⬅</button></div>
+
+<div class="modal" id="modal"><div class="panel" id="mBox" style="position:relative;width:1100px;padding:34px 40px 40px;text-align:center"></div></div>
+<div id="toast"></div><div id="hint">👆</div>
+<div id="credit">Made by: Saud AlHoli</div>
+<div id="rot"><div style="font-size:90px">📱↻</div><p>Turn your device sideways to play.</p><button class="btn g" style="position:relative;width:260px;height:80px;font-size:32px" onclick="document.getElementById('rot').style.display='none';rotSkip=1">OK</button></div>
+</div></div>
+<script>
+'use strict';
+/* ================= DATA ================= */
+const RAW=[["apple","apples","apples","a kilo of apples",1000,"fruit",1],["banana","bananas","bananas","some bananas",1000,"fruit",0],["orange","oranges","oranges","some oranges",1000,"fruit",0],["grapes","green grapes","green grapes","some green grapes",1500,"fruit",0],["strawberries","strawberries","strawberries","a box of strawberries",1000,"fruit",0],["watermelon","watermelon","watermelons","a watermelon",2000,"fruit",0],["mango","mangoes","mangoes","some mangoes",1500,"fruit",0],["pear","pears","pears","some pears",1000,"fruit",0],["kiwi","kiwis","kiwis","some kiwis",500,"fruit",0],["peach","peaches","peaches","some peaches",1000,"fruit",0],["lemon","lemons","lemons","some lemons",500,"fruit",0],["pineapple","pineapple","pineapples","a pineapple",1000,"fruit",0],["cherries","cherries","cherries","a box of cherries",2000,"fruit",0],["tomato","tomatoes","tomatoes","a kilo of tomatoes",500,"fruit",1],["carrot","carrots","carrots","some carrots",500,"fruit",0],["cucumber","cucumbers","cucumbers","some cucumbers",500,"fruit",0],["potato","potatoes","potatoes","a kilo of potatoes",500,"fruit",1],["onion","onions","onions","some onions",500,"fruit",0],["bread","white bread","white bread","some white bread",500,"bakery",0],["brownbread","brown bread","brown bread","some brown bread",500,"bakery",0],["lemoncake","lemon cakes","lemon cakes","a small lemon cake",1000,"bakery",0],["cake","chocolate cake","chocolate cake","a chocolate cake",3000,"bakery",0],["croissant","croissants","croissants","a croissant",500,"bakery",0],["biscuits","butter biscuits","butter biscuits","a box of butter biscuits",1000,"bakery",0],["cookies","chocolate cookies","chocolate cookies","some chocolate cookies",1000,"bakery",0],["cupcake","cupcakes","cupcakes","a cupcake",500,"bakery",0],["donut","donuts","donuts","a donut",500,"bakery",0],["muffin","muffins","muffins","a muffin",500,"bakery",0],["pancakes","pancakes","pancakes","some pancakes",1000,"bakery",0],["zubaidi","Zubaidi","Zubaidi","a kilo of Zubaidi",7000,"fish",1],["hamour","Hamour","Hamour","a kilo of Hamour",6000,"fish",1],["shrimp","shrimp","shrimp","a kilo of shrimp",5000,"fish",1],["crab","crabs","crabs","some crabs",3000,"fish",0],["popcorn","popcorn","popcorn","some popcorn",500,"fest",0],["mangojuice","mango juice","mango juice","some mango juice",500,"fest",0],["juice","orange juice","orange juice","some orange juice",500,"fest",0],["icecream","ice cream","ice cream","some strawberry and mango ice cream",500,"fest",0],["pizza","pizza","pizza","a slice of pizza",1000,"fest",0],["cottoncandy","cotton candy","cotton candy","some cotton candy",500,"fest",0],["corn","corn","corn","a cup of corn",500,"fest",0],["smoothie","smoothies","smoothies","a smoothie",1000,"fest",0],["eggs","eggs","eggs","a box of eggs",3000,"super",0],["milk","milk","milk","some milk",500,"super",0],["water","water","water","a bottle of water",100,"super",0],["cheese","cheese","cheese","some cheese",1000,"super",0],["nuts","nuts","nuts","a bag of nuts",2000,"super",0],["peanutbutter","peanut butter","peanut butter","a jar of peanut butter",1500,"super",0],["pasta","pasta","pasta","some pasta",500,"super",0],["rice","rice","rice","a bag of rice",2000,"super",0],["yoghurt","yoghurt","yoghurt","some yoghurt",500,"super",0],["honey","honey","honey","a jar of honey",2000,"super",0],["flour","flour","flour","a bag of flour",1000,"super",0]];
+const IT={};RAW.forEach(([id,n,q,buy,p,shop,kg])=>IT[id]={id,n,q,buy,p,shop,kg:!!kg});
+const SHOPS={fruit:{n:'Fruit Shop',bg:'bg_fruit',who:'grocer',cy:735,sx:520,col:'#3ea52b'},bakery:{n:'Bakery',bg:'bg_bakery',who:'bader',cy:590,sx:520,col:'#e2503a'},
+ fish:{n:'Fish Market',bg:'bg_fish',who:'fishseller',cy:570,sx:520,col:'#2b86e0'},fest:{n:'Food Festival',bg:'bg_fest',who:'festseller',cy:600,sx:520,col:'#e2508f'},
+ super:{n:'Supermarket',bg:'bg_super',who:'cashier',cy:600,sx:560,col:'#8d4fc0'}};
+const SHOPORDER=['fruit','bakery','fish','fest','super'];
+const MAPSPOT={fruit:[40,70,480,390,190],bakery:[590,10,440,300,250],fish:[1080,60,500,350,200],fest:[20,470,520,420,260],super:[1080,470,520,420,240]};
+const GIVERS={noura:'noura',mariam:'mariam',reem:'reem',fahad:'fahad',dad:'dad'};
+const GSP={noura:'noura_h',mariam:'mariam_h',reem:'reem_h',fahad:'fahad_h',dad:'dad_h'};
+const GNAME={noura:'Noura',mariam:'Mum',reem:'Reem',fahad:'Fahad',dad:'Dad'};
+const MISSIONS=[
+ {giver:'noura',t:'Fruit salad',items:['banana','orange','grapes','strawberries'],out:['grapes'],story:1},
+ {giver:'reem',t:'Bakery snacks',items:['bread','lemoncake','cookies','biscuits'],out:['cookies'],story:2},
+ {giver:'dad',t:'Fish dinner',items:['zubaidi','lemon','tomato'],out:[],story:3},
+ {giver:'fahad',t:'Festival snacks',items:['popcorn','mangojuice','icecream','pizza'],out:['pizza'],story:4},
+ {giver:'mariam',t:'Breakfast',items:['eggs','milk','peanutbutter','croissant'],out:['milk']}];
+const STORIES={1:{bg:'bg_fruit',t:'Fruit salad',chars:[['noura','noura',230],['mariam','mariam',560],['grocer','grocer',1060]]},
+ 2:{bg:'bg_bakery',t:'At the bakery',chars:[['reem','reem',200],['fahad','fahad',520],['bader','bader',1060]]},
+ 3:{bg:'bg_fish',t:'At the fish market',chars:[['hamad','hamad',180],['dad','dad',480],['fishseller','fishseller',1060]]},
+ 4:{bg:'bg_fest',t:'Kuwait Food Festival',chars:[['reem','reem',120],['fahad','fahad',420],['hamad','hamad',700],['festseller','festseller',1100]]}};
+const SPK={noura:'noura',mariam:'mariam',grocer:'grocer',reem:'reem',fahad:'fahad',bader:'bader',hamad:'hamad',dad:'dad',fishseller:'fishseller',festseller:'festseller'};
+const LINES={"hamad.have.apple":["hamad","[curious] Have you got any apples?"],"hamad.can.apple":["hamad","[friendly] Can I have a kilo of apples, please?"],"hamad.have.banana":["hamad","[curious] Have you got any bananas?"],"hamad.can.banana":["hamad","[friendly] Can I have some bananas, please?"],"hamad.have.orange":["hamad","[curious] Have you got any oranges?"],"hamad.can.orange":["hamad","[friendly] Can I have some oranges, please?"],"hamad.have.grapes":["hamad","[curious] Have you got any green grapes?"],"hamad.can.grapes":["hamad","[friendly] Can I have some green grapes, please?"],"hamad.have.strawberries":["hamad","[curious] Have you got any strawberries?"],"hamad.can.strawberries":["hamad","[friendly] Can I have a box of strawberries, please?"],"hamad.have.watermelon":["hamad","[curious] Have you got any watermelons?"],"hamad.can.watermelon":["hamad","[friendly] Can I have a watermelon, please?"],"hamad.have.mango":["hamad","[curious] Have you got any mangoes?"],"hamad.can.mango":["hamad","[friendly] Can I have some mangoes, please?"],"hamad.have.pear":["hamad","[curious] Have you got any pears?"],"hamad.can.pear":["hamad","[friendly] Can I have some pears, please?"],"hamad.have.kiwi":["hamad","[curious] Have you got any kiwis?"],"hamad.can.kiwi":["hamad","[friendly] Can I have some kiwis, please?"],"hamad.have.peach":["hamad","[curious] Have you got any peaches?"],"hamad.can.peach":["hamad","[friendly] Can I have some peaches, please?"],"hamad.have.lemon":["hamad","[curious] Have you got any lemons?"],"hamad.can.lemon":["hamad","[friendly] Can I have some lemons, please?"],"hamad.have.pineapple":["hamad","[curious] Have you got any pineapples?"],"hamad.can.pineapple":["hamad","[friendly] Can I have a pineapple, please?"],"hamad.have.cherries":["hamad","[curious] Have you got any cherries?"],"hamad.can.cherries":["hamad","[friendly] Can I have a box of cherries, please?"],"hamad.have.tomato":["hamad","[curious] Have you got any tomatoes?"],"hamad.can.tomato":["hamad","[friendly] Can I have a kilo of tomatoes, please?"],"hamad.have.carrot":["hamad","[curious] Have you got any carrots?"],"hamad.can.carrot":["hamad","[friendly] Can I have some carrots, please?"],"hamad.have.cucumber":["hamad","[curious] Have you got any cucumbers?"],"hamad.can.cucumber":["hamad","[friendly] Can I have some cucumbers, please?"],"hamad.have.potato":["hamad","[curious] Have you got any potatoes?"],"hamad.can.potato":["hamad","[friendly] Can I have a kilo of potatoes, please?"],"hamad.have.onion":["hamad","[curious] Have you got any onions?"],"hamad.can.onion":["hamad","[friendly] Can I have some onions, please?"],"hamad.have.bread":["hamad","[curious] Have you got any white bread?"],"hamad.can.bread":["hamad","[friendly] Can I have some white bread, please?"],"hamad.have.brownbread":["hamad","[curious] Have you got any brown bread?"],"hamad.can.brownbread":["hamad","[friendly] Can I have some brown bread, please?"],"hamad.have.lemoncake":["hamad","[curious] Have you got any lemon cakes?"],"hamad.can.lemoncake":["hamad","[friendly] Can I have a small lemon cake, please?"],"hamad.have.cake":["hamad","[curious] Have you got any chocolate cake?"],"hamad.can.cake":["hamad","[friendly] Can I have a chocolate cake, please?"],"hamad.have.croissant":["hamad","[curious] Have you got any croissants?"],"hamad.can.croissant":["hamad","[friendly] Can I have a croissant, please?"],"hamad.have.biscuits":["hamad","[curious] Have you got any butter biscuits?"],"hamad.can.biscuits":["hamad","[friendly] Can I have a box of butter biscuits, please?"],"hamad.have.cookies":["hamad","[curious] Have you got any chocolate cookies?"],"hamad.can.cookies":["hamad","[friendly] Can I have some chocolate cookies, please?"],"hamad.have.cupcake":["hamad","[curious] Have you got any cupcakes?"],"hamad.can.cupcake":["hamad","[friendly] Can I have a cupcake, please?"],"hamad.have.donut":["hamad","[curious] Have you got any donuts?"],"hamad.can.donut":["hamad","[friendly] Can I have a donut, please?"],"hamad.have.muffin":["hamad","[curious] Have you got any muffins?"],"hamad.can.muffin":["hamad","[friendly] Can I have a muffin, please?"],"hamad.have.pancakes":["hamad","[curious] Have you got any pancakes?"],"hamad.can.pancakes":["hamad","[friendly] Can I have some pancakes, please?"],"hamad.have.zubaidi":["hamad","[curious] Have you got any Zubaidi?"],"hamad.can.zubaidi":["hamad","[friendly] Can I have a kilo of Zubaidi, please?"],"hamad.have.hamour":["hamad","[curious] Have you got any Hamour?"],"hamad.can.hamour":["hamad","[friendly] Can I have a kilo of Hamour, please?"],"hamad.have.shrimp":["hamad","[curious] Have you got any shrimp?"],"hamad.can.shrimp":["hamad","[friendly] Can I have a kilo of shrimp, please?"],"hamad.have.crab":["hamad","[curious] Have you got any crabs?"],"hamad.can.crab":["hamad","[friendly] Can I have some crabs, please?"],"hamad.have.popcorn":["hamad","[curious] Have you got any popcorn?"],"hamad.can.popcorn":["hamad","[friendly] Can I have some popcorn, please?"],"hamad.have.mangojuice":["hamad","[curious] Have you got any mango juice?"],"hamad.can.mangojuice":["hamad","[friendly] Can I have some mango juice, please?"],"hamad.have.juice":["hamad","[curious] Have you got any orange juice?"],"hamad.can.juice":["hamad","[friendly] Can I have some orange juice, please?"],"hamad.have.icecream":["hamad","[curious] Have you got any ice cream?"],"hamad.can.icecream":["hamad","[friendly] Can I have some strawberry and mango ice cream, please?"],"hamad.have.pizza":["hamad","[curious] Have you got any pizza?"],"hamad.can.pizza":["hamad","[friendly] Can I have a slice of pizza, please?"],"hamad.have.cottoncandy":["hamad","[curious] Have you got any cotton candy?"],"hamad.can.cottoncandy":["hamad","[friendly] Can I have some cotton candy, please?"],"hamad.have.corn":["hamad","[curious] Have you got any corn?"],"hamad.can.corn":["hamad","[friendly] Can I have a cup of corn, please?"],"hamad.have.smoothie":["hamad","[curious] Have you got any smoothies?"],"hamad.can.smoothie":["hamad","[friendly] Can I have a smoothie, please?"],"hamad.have.eggs":["hamad","[curious] Have you got any eggs?"],"hamad.can.eggs":["hamad","[friendly] Can I have a box of eggs, please?"],"hamad.have.milk":["hamad","[curious] Have you got any milk?"],"hamad.can.milk":["hamad","[friendly] Can I have some milk, please?"],"hamad.have.water":["hamad","[curious] Have you got any water?"],"hamad.can.water":["hamad","[friendly] Can I have a bottle of water, please?"],"hamad.have.cheese":["hamad","[curious] Have you got any cheese?"],"hamad.can.cheese":["hamad","[friendly] Can I have some cheese, please?"],"hamad.have.nuts":["hamad","[curious] Have you got any nuts?"],"hamad.can.nuts":["hamad","[friendly] Can I have a bag of nuts, please?"],"hamad.have.peanutbutter":["hamad","[curious] Have you got any peanut butter?"],"hamad.can.peanutbutter":["hamad","[friendly] Can I have a jar of peanut butter, please?"],"hamad.have.pasta":["hamad","[curious] Have you got any pasta?"],"hamad.can.pasta":["hamad","[friendly] Can I have some pasta, please?"],"hamad.have.rice":["hamad","[curious] Have you got any rice?"],"hamad.can.rice":["hamad","[friendly] Can I have a bag of rice, please?"],"hamad.have.yoghurt":["hamad","[curious] Have you got any yoghurt?"],"hamad.can.yoghurt":["hamad","[friendly] Can I have some yoghurt, please?"],"hamad.have.honey":["hamad","[curious] Have you got any honey?"],"hamad.can.honey":["hamad","[friendly] Can I have a jar of honey, please?"],"hamad.have.flour":["hamad","[curious] Have you got any flour?"],"hamad.can.flour":["hamad","[friendly] Can I have a bag of flour, please?"],"hamad.howmuch":["hamad","[curious] How much is it?"],"hamad.howkilo":["hamad","[curious] How much is a kilo?"],"hamad.here":["hamad","[friendly] Here you are."],"hamad.thanks":["hamad","[happy] Thank you!"],"hamad.hello":["hamad","[cheerful] Good morning!"],"hamad.done":["hamad","[excited] We have got everything!"],"hamad.go.fruit":["hamad","[cheerful] I will go to the fruit shop."],"hamad.go.bakery":["hamad","[cheerful] I will go to the bakery."],"hamad.go.fish":["hamad","[cheerful] I will go to the fish market."],"hamad.go.fest":["hamad","[cheerful] I will go to the food festival."],"hamad.go.super":["hamad","[cheerful] I will go to the supermarket."],"grocer.hello":["grocer","[cheerful] Good morning! Welcome!"],"grocer.ofc":["grocer","[friendly] Of course! Here you are."],"grocer.nice":["grocer","[gentle] Please ask nicely."],"grocer.more":["grocer","[gentle] Sorry, that is not enough money."],"grocer.change":["grocer","[happy] Thank you! Here is your change."],"grocer.thanks":["grocer","[happy] Thank you! Have a nice day!"],"grocer.yes.apple":["grocer","[happy] Yes, I have got some apples."],"grocer.no.apple":["grocer","[apologetic] Sorry, I haven't got any apples today."],"grocer.yes.banana":["grocer","[happy] Yes, I have got some bananas."],"grocer.no.banana":["grocer","[apologetic] Sorry, I haven't got any bananas today."],"grocer.yes.orange":["grocer","[happy] Yes, I have got some oranges."],"grocer.no.orange":["grocer","[apologetic] Sorry, I haven't got any oranges today."],"grocer.yes.grapes":["grocer","[happy] Yes, I have got some green grapes."],"grocer.no.grapes":["grocer","[apologetic] Sorry, I haven't got any green grapes today."],"grocer.yes.strawberries":["grocer","[happy] Yes, I have got some strawberries."],"grocer.no.strawberries":["grocer","[apologetic] Sorry, I haven't got any strawberries today."],"grocer.yes.watermelon":["grocer","[happy] Yes, I have got some watermelons."],"grocer.no.watermelon":["grocer","[apologetic] Sorry, I haven't got any watermelons today."],"grocer.yes.mango":["grocer","[happy] Yes, I have got some mangoes."],"grocer.no.mango":["grocer","[apologetic] Sorry, I haven't got any mangoes today."],"grocer.yes.pear":["grocer","[happy] Yes, I have got some pears."],"grocer.no.pear":["grocer","[apologetic] Sorry, I haven't got any pears today."],"grocer.yes.kiwi":["grocer","[happy] Yes, I have got some kiwis."],"grocer.no.kiwi":["grocer","[apologetic] Sorry, I haven't got any kiwis today."],"grocer.yes.peach":["grocer","[happy] Yes, I have got some peaches."],"grocer.no.peach":["grocer","[apologetic] Sorry, I haven't got any peaches today."],"grocer.yes.lemon":["grocer","[happy] Yes, I have got some lemons."],"grocer.no.lemon":["grocer","[apologetic] Sorry, I haven't got any lemons today."],"grocer.yes.pineapple":["grocer","[happy] Yes, I have got some pineapples."],"grocer.no.pineapple":["grocer","[apologetic] Sorry, I haven't got any pineapples today."],"grocer.yes.cherries":["grocer","[happy] Yes, I have got some cherries."],"grocer.no.cherries":["grocer","[apologetic] Sorry, I haven't got any cherries today."],"grocer.yes.tomato":["grocer","[happy] Yes, I have got some tomatoes."],"grocer.no.tomato":["grocer","[apologetic] Sorry, I haven't got any tomatoes today."],"grocer.yes.carrot":["grocer","[happy] Yes, I have got some carrots."],"grocer.no.carrot":["grocer","[apologetic] Sorry, I haven't got any carrots today."],"grocer.yes.cucumber":["grocer","[happy] Yes, I have got some cucumbers."],"grocer.no.cucumber":["grocer","[apologetic] Sorry, I haven't got any cucumbers today."],"grocer.yes.potato":["grocer","[happy] Yes, I have got some potatoes."],"grocer.no.potato":["grocer","[apologetic] Sorry, I haven't got any potatoes today."],"grocer.yes.onion":["grocer","[happy] Yes, I have got some onions."],"grocer.no.onion":["grocer","[apologetic] Sorry, I haven't got any onions today."],"grocer.price.500":["grocer","[friendly] It is for five hundred fils."],"grocer.price.1000":["grocer","[friendly] It is for one dinar."],"grocer.price.1500":["grocer","[friendly] It is for one dinar and five hundred fils."],"grocer.price.2000":["grocer","[friendly] It is for two dinars."],"bader.hello":["bader","[cheerful] Good morning! Welcome!"],"bader.ofc":["bader","[friendly] Of course! Here you are."],"bader.nice":["bader","[gentle] Please ask nicely."],"bader.more":["bader","[gentle] Sorry, that is not enough money."],"bader.change":["bader","[happy] Thank you! Here is your change."],"bader.thanks":["bader","[happy] Thank you! Have a nice day!"],"bader.yes.bread":["bader","[happy] Yes, I have got some white bread."],"bader.no.bread":["bader","[apologetic] Sorry, I haven't got any white bread today."],"bader.yes.brownbread":["bader","[happy] Yes, I have got some brown bread."],"bader.no.brownbread":["bader","[apologetic] Sorry, I haven't got any brown bread today."],"bader.yes.lemoncake":["bader","[happy] Yes, I have got some lemon cakes."],"bader.no.lemoncake":["bader","[apologetic] Sorry, I haven't got any lemon cakes today."],"bader.yes.cake":["bader","[happy] Yes, I have got some chocolate cake."],"bader.no.cake":["bader","[apologetic] Sorry, I haven't got any chocolate cake today."],"bader.yes.croissant":["bader","[happy] Yes, I have got some croissants."],"bader.no.croissant":["bader","[apologetic] Sorry, I haven't got any croissants today."],"bader.yes.biscuits":["bader","[happy] Yes, I have got some butter biscuits."],"bader.no.biscuits":["bader","[apologetic] Sorry, I haven't got any butter biscuits today."],"bader.yes.cookies":["bader","[happy] Yes, I have got some chocolate cookies."],"bader.no.cookies":["bader","[apologetic] Sorry, I haven't got any chocolate cookies today."],"bader.yes.cupcake":["bader","[happy] Yes, I have got some cupcakes."],"bader.no.cupcake":["bader","[apologetic] Sorry, I haven't got any cupcakes today."],"bader.yes.donut":["bader","[happy] Yes, I have got some donuts."],"bader.no.donut":["bader","[apologetic] Sorry, I haven't got any donuts today."],"bader.yes.muffin":["bader","[happy] Yes, I have got some muffins."],"bader.no.muffin":["bader","[apologetic] Sorry, I haven't got any muffins today."],"bader.yes.pancakes":["bader","[happy] Yes, I have got some pancakes."],"bader.no.pancakes":["bader","[apologetic] Sorry, I haven't got any pancakes today."],"bader.price.500":["bader","[friendly] It is for five hundred fils."],"bader.price.1000":["bader","[friendly] It is for one dinar."],"bader.price.2050":["bader","[friendly] It is for two dinars and fifty fils."],"bader.price.2500":["bader","[friendly] It is for two dinars and five hundred fils."],"bader.price.3000":["bader","[friendly] It is for three dinars."],"bader.price.4000":["bader","[friendly] It is for four dinars."],"fishseller.hello":["fishseller","[cheerful] Good morning! Welcome!"],"fishseller.ofc":["fishseller","[friendly] Of course! Here you are."],"fishseller.nice":["fishseller","[gentle] Please ask nicely."],"fishseller.more":["fishseller","[gentle] Sorry, that is not enough money."],"fishseller.change":["fishseller","[happy] Thank you! Here is your change."],"fishseller.thanks":["fishseller","[happy] Thank you! Have a nice day!"],"fishseller.yes.zubaidi":["fishseller","[happy] Yes, I have got some Zubaidi."],"fishseller.no.zubaidi":["fishseller","[apologetic] Sorry, I haven't got any Zubaidi today."],"fishseller.yes.hamour":["fishseller","[happy] Yes, I have got some Hamour."],"fishseller.no.hamour":["fishseller","[apologetic] Sorry, I haven't got any Hamour today."],"fishseller.yes.shrimp":["fishseller","[happy] Yes, I have got some shrimp."],"fishseller.no.shrimp":["fishseller","[apologetic] Sorry, I haven't got any shrimp today."],"fishseller.yes.crab":["fishseller","[happy] Yes, I have got some crabs."],"fishseller.no.crab":["fishseller","[apologetic] Sorry, I haven't got any crabs today."],"fishseller.price.3000":["fishseller","[friendly] It is for three dinars."],"fishseller.price.5000":["fishseller","[friendly] It is for five dinars."],"fishseller.price.6000":["fishseller","[friendly] It is for six dinars."],"fishseller.price.7000":["fishseller","[friendly] It is for seven dinars."],"festseller.hello":["festseller","[cheerful] Good morning! Welcome!"],"festseller.ofc":["festseller","[friendly] Of course! Here you are."],"festseller.nice":["festseller","[gentle] Please ask nicely."],"festseller.more":["festseller","[gentle] Sorry, that is not enough money."],"festseller.change":["festseller","[happy] Thank you! Here is your change."],"festseller.thanks":["festseller","[happy] Thank you! Have a nice day!"],"festseller.yes.popcorn":["festseller","[happy] Yes, I have got some popcorn."],"festseller.no.popcorn":["festseller","[apologetic] Sorry, I haven't got any popcorn today."],"festseller.yes.mangojuice":["festseller","[happy] Yes, I have got some mango juice."],"festseller.no.mangojuice":["festseller","[apologetic] Sorry, I haven't got any mango juice today."],"festseller.yes.juice":["festseller","[happy] Yes, I have got some orange juice."],"festseller.no.juice":["festseller","[apologetic] Sorry, I haven't got any orange juice today."],"festseller.yes.icecream":["festseller","[happy] Yes, I have got some ice cream."],"festseller.no.icecream":["festseller","[apologetic] Sorry, I haven't got any ice cream today."],"festseller.yes.pizza":["festseller","[happy] Yes, I have got some pizza."],"festseller.no.pizza":["festseller","[apologetic] Sorry, I haven't got any pizza today."],"festseller.yes.cottoncandy":["festseller","[happy] Yes, I have got some cotton candy."],"festseller.no.cottoncandy":["festseller","[apologetic] Sorry, I haven't got any cotton candy today."],"festseller.yes.corn":["festseller","[happy] Yes, I have got some corn."],"festseller.no.corn":["festseller","[apologetic] Sorry, I haven't got any corn today."],"festseller.yes.smoothie":["festseller","[happy] Yes, I have got some smoothies."],"festseller.no.smoothie":["festseller","[apologetic] Sorry, I haven't got any smoothies today."],"festseller.price.500":["festseller","[friendly] It is for five hundred fils."],"festseller.price.1000":["festseller","[friendly] It is for one dinar."],"cashier.hello":["cashier","[cheerful] Good morning! Welcome!"],"cashier.ofc":["cashier","[friendly] Of course! Here you are."],"cashier.nice":["cashier","[gentle] Please ask nicely."],"cashier.more":["cashier","[gentle] Sorry, that is not enough money."],"cashier.change":["cashier","[happy] Thank you! Here is your change."],"cashier.thanks":["cashier","[happy] Thank you! Have a nice day!"],"cashier.yes.eggs":["cashier","[happy] Yes, I have got some eggs."],"cashier.no.eggs":["cashier","[apologetic] Sorry, I haven't got any eggs today."],"cashier.yes.milk":["cashier","[happy] Yes, I have got some milk."],"cashier.no.milk":["cashier","[apologetic] Sorry, I haven't got any milk today."],"cashier.yes.water":["cashier","[happy] Yes, I have got some water."],"cashier.no.water":["cashier","[apologetic] Sorry, I haven't got any water today."],"cashier.yes.cheese":["cashier","[happy] Yes, I have got some cheese."],"cashier.no.cheese":["cashier","[apologetic] Sorry, I haven't got any cheese today."],"cashier.yes.nuts":["cashier","[happy] Yes, I have got some nuts."],"cashier.no.nuts":["cashier","[apologetic] Sorry, I haven't got any nuts today."],"cashier.yes.peanutbutter":["cashier","[happy] Yes, I have got some peanut butter."],"cashier.no.peanutbutter":["cashier","[apologetic] Sorry, I haven't got any peanut butter today."],"cashier.yes.pasta":["cashier","[happy] Yes, I have got some pasta."],"cashier.no.pasta":["cashier","[apologetic] Sorry, I haven't got any pasta today."],"cashier.yes.rice":["cashier","[happy] Yes, I have got some rice."],"cashier.no.rice":["cashier","[apologetic] Sorry, I haven't got any rice today."],"cashier.yes.yoghurt":["cashier","[happy] Yes, I have got some yoghurt."],"cashier.no.yoghurt":["cashier","[apologetic] Sorry, I haven't got any yoghurt today."],"cashier.yes.honey":["cashier","[happy] Yes, I have got some honey."],"cashier.no.honey":["cashier","[apologetic] Sorry, I haven't got any honey today."],"cashier.yes.flour":["cashier","[happy] Yes, I have got some flour."],"cashier.no.flour":["cashier","[apologetic] Sorry, I haven't got any flour today."],"cashier.price.100":["cashier","[friendly] It is for one hundred fils."],"cashier.price.500":["cashier","[friendly] It is for five hundred fils."],"cashier.price.1000":["cashier","[friendly] It is for one dinar."],"cashier.price.1500":["cashier","[friendly] It is for one dinar and five hundred fils."],"cashier.price.2000":["cashier","[friendly] It is for two dinars."],"cashier.price.3000":["cashier","[friendly] It is for three dinars."],"n.name.apple":["narrator","Apples."],"n.name.banana":["narrator","Bananas."],"n.name.orange":["narrator","Oranges."],"n.name.grapes":["narrator","Green grapes."],"n.name.strawberries":["narrator","Strawberries."],"n.name.watermelon":["narrator","Watermelon."],"n.name.mango":["narrator","Mangoes."],"n.name.pear":["narrator","Pears."],"n.name.kiwi":["narrator","Kiwis."],"n.name.peach":["narrator","Peaches."],"n.name.lemon":["narrator","Lemons."],"n.name.pineapple":["narrator","Pineapple."],"n.name.cherries":["narrator","Cherries."],"n.name.tomato":["narrator","Tomatoes."],"n.name.carrot":["narrator","Carrots."],"n.name.cucumber":["narrator","Cucumbers."],"n.name.potato":["narrator","Potatoes."],"n.name.onion":["narrator","Onions."],"n.name.bread":["narrator","White bread."],"n.name.brownbread":["narrator","Brown bread."],"n.name.lemoncake":["narrator","Lemon cakes."],"n.name.cake":["narrator","Chocolate cake."],"n.name.croissant":["narrator","Croissants."],"n.name.biscuits":["narrator","Butter biscuits."],"n.name.cookies":["narrator","Chocolate cookies."],"n.name.cupcake":["narrator","Cupcakes."],"n.name.donut":["narrator","Donuts."],"n.name.muffin":["narrator","Muffins."],"n.name.pancakes":["narrator","Pancakes."],"n.name.zubaidi":["narrator","Zubaidi."],"n.name.hamour":["narrator","Hamour."],"n.name.shrimp":["narrator","Shrimp."],"n.name.crab":["narrator","Crabs."],"n.name.popcorn":["narrator","Popcorn."],"n.name.mangojuice":["narrator","Mango juice."],"n.name.juice":["narrator","Orange juice."],"n.name.icecream":["narrator","Ice cream."],"n.name.pizza":["narrator","Pizza."],"n.name.cottoncandy":["narrator","Cotton candy."],"n.name.corn":["narrator","Corn."],"n.name.smoothie":["narrator","Smoothies."],"n.name.eggs":["narrator","Eggs."],"n.name.milk":["narrator","Milk."],"n.name.water":["narrator","Water."],"n.name.cheese":["narrator","Cheese."],"n.name.nuts":["narrator","Nuts."],"n.name.peanutbutter":["narrator","Peanut butter."],"n.name.pasta":["narrator","Pasta."],"n.name.rice":["narrator","Rice."],"n.name.yoghurt":["narrator","Yoghurt."],"n.name.honey":["narrator","Honey."],"n.name.flour":["narrator","Flour."],"n.price.100":["narrator","It is for one hundred fils."],"n.price.500":["narrator","It is for five hundred fils."],"n.price.1000":["narrator","It is for one dinar."],"n.price.1500":["narrator","It is for one dinar and five hundred fils."],"n.price.2000":["narrator","It is for two dinars."],"n.price.2050":["narrator","It is for two dinars and fifty fils."],"n.price.2500":["narrator","It is for two dinars and five hundred fils."],"n.price.3000":["narrator","It is for three dinars."],"n.price.4000":["narrator","It is for four dinars."],"n.price.5000":["narrator","It is for five dinars."],"n.price.6000":["narrator","It is for six dinars."],"n.price.7000":["narrator","It is for seven dinars."],"n.title":["narrator","[excited] Hamad's Market Trip!"],"n.map":["narrator","[cheerful] Where will we go?"],"n.ask":["narrator","[friendly] Make the question. Tap the words in order."],"n.polite":["narrator","[friendly] Choose the polite way to ask."],"n.howmuch":["narrator","[friendly] Now ask: How much is it?"],"n.pay":["narrator","[friendly] Put the money on the counter, then tap Pay."],"n.tick":["narrator","[curious] Did you get it? Tick yes or no."],"n.listen":["narrator","[gentle] Listen again."],"n.done":["narrator","[excited] Great job! You have got everything on the list!"],"n.great":["narrator","[happy] Great!"],"n.super":["narrator","[excited] Super!"],"n.try":["narrator","[gentle] Try again!"],"n.story":["narrator","[warm] Story time! Listen carefully."],"n.quiz":["narrator","[friendly] Now answer the questions."],"n.who":["narrator","[cheerful] Who has got it? Choose the right sentence."],"n.fix":["narrator","[cheerful] Fix the sentence!"],"n.order":["narrator","[friendly] Put the words in order."],"n.cap":["narrator","[friendly] Tap the words that need a capital letter."],"n.mark":["narrator","[friendly] Choose a full stop or a question mark."],"n.blend":["narrator","[cheerful] Sound Blender! Put each word in its blender."],"n.oo":["narrator","[friendly] oo, like book."],"n.ue":["narrator","[friendly] ue, like glue."],"n.ai":["narrator","[friendly] ai, like rain."],"n.tags":["narrator","[cheerful] Price tags! Put the right tag on each item."],"n.book":["narrator","[warm] This is your Market Book."],"n.star1":["narrator","[warm] Good work!"],"n.star2":["narrator","[happy] Very good!"],"n.star3":["narrator","[excited] Excellent! Three stars!"],"n.newshop":["narrator","[excited] A new shop is open!"],"n.rest":["narrator","[warm] Great shopping today! Come back tomorrow."],"n.bonus":["narrator","[excited] Bonus game!"],"n.missionok":["narrator","[excited] Mission complete!"],"n.wrongshop":["narrator","[gentle] This item is not in this shop."],"n.allshop":["narrator","[cheerful] You have got everything from this shop!"],"n.w.book":["narrator","Book."],"n.w.hook":["narrator","Hook."],"n.w.wood":["narrator","Wood."],"n.w.cook":["narrator","Cook."],"n.w.good":["narrator","Good."],"n.w.look":["narrator","Look."],"n.w.glue":["narrator","Glue."],"n.w.tissue":["narrator","Tissue."],"n.w.clue":["narrator","Clue."],"n.w.blue":["narrator","Blue."],"n.w.rain":["narrator","Rain."],"n.w.train":["narrator","Train."],"n.w.snail":["narrator","Snail."],"n.w.paint":["narrator","Paint."],"n.w.tail":["narrator","Tail."],"n.who.noura.apples.y":["narrator","Noura has got some apples."],"n.who.noura.apples.n":["narrator","Noura hasn't got any apples."],"n.who.fahad.apples.y":["narrator","Fahad has got some apples."],"n.who.fahad.apples.n":["narrator","Fahad hasn't got any apples."],"n.who.they.apples.y":["narrator","They have got some apples."],"n.who.they.apples.n":["narrator","They haven't got any apples."],"n.who.noura.grapes.y":["narrator","Noura has got some grapes."],"n.who.noura.grapes.n":["narrator","Noura hasn't got any grapes."],"n.who.fahad.grapes.y":["narrator","Fahad has got some grapes."],"n.who.fahad.grapes.n":["narrator","Fahad hasn't got any grapes."],"n.who.they.grapes.y":["narrator","They have got some grapes."],"n.who.they.grapes.n":["narrator","They haven't got any grapes."],"n.who.noura.bananas.y":["narrator","Noura has got some bananas."],"n.who.noura.bananas.n":["narrator","Noura hasn't got any bananas."],"n.who.fahad.bananas.y":["narrator","Fahad has got some bananas."],"n.who.fahad.bananas.n":["narrator","Fahad hasn't got any bananas."],"n.who.they.bananas.y":["narrator","They have got some bananas."],"n.who.they.bananas.n":["narrator","They haven't got any bananas."],"n.who.noura.popcorn.y":["narrator","Noura has got some popcorn."],"n.who.noura.popcorn.n":["narrator","Noura hasn't got any popcorn."],"n.who.fahad.popcorn.y":["narrator","Fahad has got some popcorn."],"n.who.fahad.popcorn.n":["narrator","Fahad hasn't got any popcorn."],"n.who.they.popcorn.y":["narrator","They have got some popcorn."],"n.who.they.popcorn.n":["narrator","They haven't got any popcorn."],"n.who.noura.cookies.y":["narrator","Noura has got some cookies."],"n.who.noura.cookies.n":["narrator","Noura hasn't got any cookies."],"n.who.fahad.cookies.y":["narrator","Fahad has got some cookies."],"n.who.fahad.cookies.n":["narrator","Fahad hasn't got any cookies."],"n.who.they.cookies.y":["narrator","They have got some cookies."],"n.who.they.cookies.n":["narrator","They haven't got any cookies."],"n.who.noura.pasta.y":["narrator","Noura has got some pasta."],"n.who.noura.pasta.n":["narrator","Noura hasn't got any pasta."],"n.who.fahad.pasta.y":["narrator","Fahad has got some pasta."],"n.who.fahad.pasta.n":["narrator","Fahad hasn't got any pasta."],"n.who.they.pasta.y":["narrator","They have got some pasta."],"n.who.they.pasta.n":["narrator","They haven't got any pasta."],"n.fix.0":["narrator","Have they got popcorn?"],"n.fix.1":["narrator","How much is the book?"],"n.fix.2":["narrator","Noura goes to the bakery."],"n.fix.3":["narrator","Can I have apples, please?"],"n.fix.4":["narrator","Have you got a goldfish?"],"n.fix.5":["narrator","I will go to the supermarket."],"n.fix.6":["narrator","What is your name?"],"n.fix.7":["narrator","Has Fahad got any milk?"],"n.fix.8":["narrator","We have got some bananas."],"n.fix.9":["narrator","How much is a kilo?"],"n.fix.10":["narrator","Reem likes mango juice."],"n.fix.11":["narrator","Can I have some bread, please?"],"st1.00":["narrator","Noura and her mother want to make fruit salad."],"st1.01":["noura","[cheerful] Mum, look! We have got some apples, but we haven't got any bananas."],"st1.02":["mariam","[warm] That's true. Let's buy some bananas."],"st1.03":["narrator","Later, at the fruit shop."],"st1.04":["mariam","[friendly] Good morning. Have you got any bananas today?"],"st1.05":["grocer","[happy] Yes, I have got fresh yellow bananas."],"st1.06":["noura","[excited] Great! Has he got oranges too?"],"st1.07":["mariam","[friendly] Let's ask the grocer. Have you got oranges, please?"],"st1.08":["grocer","[happy] Yes, I have got some yummy oranges."],"st1.09":["noura","[curious] Mum, I like grapes too. Does he have any grapes?"],"st1.10":["mariam","[friendly] Let's ask him. Have you got green grapes today?"],"st1.11":["grocer","[apologetic] Sorry, I haven't got any green grapes."],"st1.12":["noura","[calm] Oh, that's okay."],"st1.13":["grocer","[cheerful] Would you like some strawberries? I have got nice red ones."],"st1.14":["noura","[excited] Yes, please! They look so yummy."],"st1.15":["mariam","[curious] How much is the box?"],"st1.16":["grocer","[friendly] One dinar for a box."],"st1.17":["noura","[happy] Perfect! Now we have got everything for our fruit salad."],"st1.18":["mariam","[warm] Yes. Apples, bananas, oranges, and strawberries."],"st2.00":["narrator","Reem and Fahad are at the bakery."],"st2.01":["reem","[amazed] Wow, it smells so good here!"],"st2.02":["fahad","[cheerful] Yes, it does. Let's buy snacks. Good morning. Have you got any bread?"],"st2.03":["bader","[friendly] Good morning. Yes, we have. We have got fresh white and brown bread."],"st2.04":["reem","[friendly] Can we have both, please?"],"st2.05":["bader","[friendly] Of course. Here you are."],"st2.06":["fahad","[curious] Have you got any cakes?"],"st2.07":["bader","[happy] Yes, we have got small lemon cakes."],"st2.08":["reem","[excited] They look yummy! Can we get one, please?"],"st2.09":["bader","[friendly] All right, one cake for you."],"st2.10":["fahad","[curious] Have you got any chocolate cookies today?"],"st2.11":["bader","[apologetic] Sorry, we haven't got any today."],"st2.12":["reem","[surprised] Oh no! Have you got any biscuits?"],"st2.13":["bader","[happy] Yes, we have got butter biscuits."],"st2.14":["fahad","[excited] Great! Can we have two boxes, please?"],"st2.15":["bader","[friendly] Here you are."],"st2.16":["reem","[friendly] Thank you. How much is it for all?"],"st2.17":["bader","[friendly] It's two dinars and fifty fils."],"st2.18":["fahad","[friendly] Here's the money."],"st2.19":["bader","[happy] Thank you. Have a nice day."],"st2.20":["reem","[happy] Thank you! The bakery smells so good!"],"st3.00":["narrator","Hamad and his father are at the fish market."],"st3.01":["dad","[friendly] Can I have Zubaidi, please?"],"st3.02":["fishseller","[happy] Yes, of course."],"st3.03":["dad","[curious] How much is a kilo?"],"st3.04":["fishseller","[friendly] It is for seven dinars."],"st3.05":["hamad","[excited] Thank you! I love Zubaidi!"],"st4.00":["reem","[amazed] Wow, Fahad! The Kuwait Food Festival is big!"],"st4.01":["fahad","[excited] Yes! I can smell pizza and popcorn."],"st4.02":["reem","[cheerful] Look! There is a juice stand, and a lemon cake stand."],"st4.03":["hamad","[friendly] Can I have some mango juice, please?"],"st4.04":["festseller","[happy] Of course! Here you are."],"st4.05":["reem","[friendly] Can I have strawberry and mango ice cream, please?"],"st4.06":["festseller","[cheerful] Sure! Enjoy your snacks."],"st4.07":["fahad","[curious] How much for both?"],"st4.08":["festseller","[friendly] It is for one dinar."],"st4.09":["reem","[happy] Thank you! This festival is fun!"],"n.q1.0":["narrator","[friendly] The grocer hasn't got any bananas."],"n.q1.1":["narrator","[friendly] Noura wants to buy some apples."],"n.q1.2":["narrator","[friendly] Noura bought everything for the fruit salad."],"n.q2.0":["narrator","[friendly] First, Reem and Fahad want to buy..."],"n.q2.1":["narrator","[friendly] The baker has got... biscuits."],"n.q2.2":["narrator","[friendly] Fahad and Reem bought one..."],"n.q3.0":["narrator","[friendly] How much is a kilo of Zubaidi?"],"n.q4.0":["narrator","[friendly] At the Food Festival, Reem sees a... stand."],"n.q4.1":["narrator","[friendly] What did Hamad buy?"],"noura.help":["noura","[cheerful] Hamad, can you help me? Here is my shopping list."],"noura.thanks":["noura","[happy] Thank you, Hamad! You are a great shopper!"],"mariam.help":["mariam","[cheerful] Hamad, can you help me? Here is my shopping list."],"mariam.thanks":["mariam","[happy] Thank you, Hamad! You are a great shopper!"],"reem.help":["reem","[cheerful] Hamad, can you help me? Here is my shopping list."],"reem.thanks":["reem","[happy] Thank you, Hamad! You are a great shopper!"],"fahad.help":["fahad","[cheerful] Hamad, can you help me? Here is my shopping list."],"fahad.thanks":["fahad","[happy] Thank you, Hamad! You are a great shopper!"],"dad.help":["dad","[cheerful] Hamad, can you help me? Here is my shopping list."],"dad.thanks":["dad","[happy] Thank you, Hamad! You are a great shopper!"]};// key -> [role,text]
+const QUIZ={1:[{k:'n.q1.0',q:"The grocer hasn't got any bananas.",o:['True','False'],a:1},{k:'n.q1.1',q:'Noura wants to buy some apples.',o:['True','False'],a:1},{k:'n.q1.2',q:'Noura bought everything for the fruit salad.',o:['True','False'],a:0}],
+ 2:[{k:'n.q2.0',q:'First, Reem and Fahad want to buy …',o:['cakes','bread','biscuits'],a:1},{k:'n.q2.1',q:'The baker has got … biscuits.',o:['butter','chocolate','brown'],a:0},{k:'n.q2.2',q:'Fahad and Reem bought one …',o:['biscuit','croissant','cake'],a:2}],
+ 3:[{k:'n.q3.0',q:'How much is a kilo of Zubaidi?',o:['5 KD','7 KD','1 KD'],a:1}],
+ 4:[{k:'n.q4.0',q:'At the Food Festival, Reem sees a … stand.',o:['pizza','juice','popcorn'],a:1},{k:'n.q4.1',q:'What did Hamad buy?',o:['mango juice','pizza','popcorn'],a:0}]};
+const FIX=['Have they got popcorn?','How much is the book?','Noura goes to the bakery.','Can I have apples, please?','Have you got a goldfish?','I will go to the supermarket.','What is your name?','Has Fahad got any milk?','We have got some bananas.','How much is a kilo?','Reem likes mango juice.','Can I have some bread, please?'];
+const NAMES=['Noura','Fahad','Reem','Hamad','I'];
+const WHO=[['apples','apple'],['grapes','grapes'],['bananas','banana'],['popcorn','popcorn'],['cookies','cookies'],['pasta','pasta']];
+const BLEND={oo:[['book','book'],['hook','hook'],['wood','wood'],['cook',null],['good',null],['look',null]],ue:[['glue','glue'],['tissue','tissue'],['clue','clue'],['blue',null]],ai:[['rain','rain'],['train','train'],['snail','snail'],['paint',null],['tail',null]]};
+const MONEY=[{v:10000,i:'kd10',n:1,l:'10 KD'},{v:5000,i:'kd5',n:1,l:'5 KD'},{v:1000,i:'kd1',n:1,l:'1 KD'},{v:500,i:'kdhalf',n:1,l:'½ KD = 500 fils'},{v:250,i:'kdquarter',n:1,l:'¼ KD = 250 fils'},{v:100,i:'f100',n:0,l:'100 fils'},{v:50,i:'f50',n:0,l:'50 fils'}];
+const fmt=p=>{const k=Math.floor(p/1000),f=p%1000;return (k?k+' KD':'')+(k&&f?' ':'')+(f?f+' fils':'')||'0'};
+const VOK=new Set(Object.keys(LINES));
+const cap1=s=>s[0].toUpperCase()+s.slice(1);
+
+/* ================= STATE ================= */
+const SAVE='hamadMarket_v1';
+const DEF={stars:0,mis:0,book:[],stories:{},set:{music:1,voice:1,names:1,limit:0},lim:{date:'',n:0},games:0};
+let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(SAVE)||'{}'));S.set=Object.assign({},DEF.set,S.set||{});S.lim=S.lim||{date:'',n:0};S.stories=S.stories||{}}catch(e){S=JSON.parse(JSON.stringify(DEF))}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+const shopOpen=k=>SHOPORDER.indexOf(k)<=Math.min(4,S.mis);
+
+/* ================= STAGE ================= */
+const $=id=>document.getElementById(id);const stage=$('stage');let SC=1,rotSkip=0;
+function fit(){const w=innerWidth,h=innerHeight;SC=Math.min(w/1600,h/900);stage.style.transform=`translate(${(w-1600*SC)/2}px,${(h-900*SC)/2}px) scale(${SC})`;$('rot').style.display=(!rotSkip&&h>w*1.15)?'flex':'none'}
+addEventListener('resize',fit);fit();
+const pt=e=>{const r=stage.getBoundingClientRect();return {x:(e.clientX-r.left)/SC,y:(e.clientY-r.top)/SC}};
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const sp=n=>'assets/sp/'+n+'.webp';
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));refreshHud()}
+function refreshHud(){document.querySelectorAll('.cStars').forEach(e=>e.textContent=S.stars);document.querySelectorAll('.cMis').forEach(e=>e.textContent=S.mis+1)}
+function tap(el,fn){el.addEventListener('click',e=>{e.stopPropagation();unlockAudio();sfx('click');fn(e)})}
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+
+/* ================= AUDIO ================= */
+const A={};let silentEl=null;
+function silentWav(){const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return 'data:audio/wav;base64,'+btoa(s)}
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{if(!silentEl){silentEl=document.createElement('audio');silentEl.src=silentWav();silentEl.loop=true;silentEl.setAttribute('playsinline','');silentEl.volume=.01}const p=silentEl.play();p&&p.catch&&p.catch(()=>{})}catch(e){}
+ if(A.ctx){if(A.ctx.state!=='running')A.ctx.resume().catch(()=>{});try{const b=A.ctx.createBuffer(1,1,22050),s=A.ctx.createBufferSource();s.buffer=b;s.connect(A.ctx.destination);s.start(0)}catch(e){}}}
+['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(A.ctx&&A.ctx.state==='running'&&silentEl&&!silentEl.paused)return;unlockAudio()},{capture:true,passive:true}));
+function audioInit(){unlockAudio();if(A.ctx){if(A.ctx.state!=='running')A.ctx.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=A.ctx=new C();setTimeout(unlockAudio,0);
+ A.master=c.createGain();A.master.connect(c.destination);A.music=c.createGain();A.sfx=c.createGain();A.voice=c.createGain();[A.music,A.sfx,A.voice].forEach(g=>g.connect(A.master));A.sfx.gain.value=.7;A.voice.gain.value=1.1;setMusicVol();
+ const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;A.noise=nb;
+ ['n.great','n.try','n.super'].forEach(k=>voLoad(k).catch(()=>{}));loadBites()}
+function setMusicVol(){if(A.ctx)A.music.gain.setTargetAtTime(S.set.music?(A.ducked?.1:.38):0,A.ctx.currentTime,.3)}
+function duck(on){A.ducked=on;setMusicVol()}
+function env(g,t,a,pk,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function tone(f,t,d,type='sine',v=.2,f2){const c=A.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d*.7);o.connect(g);g.connect(A.sfx);env(g,t,.008,v,d);o.start(t);o.stop(t+d+.05)}
+function nz(t,d,f,q,v,type='bandpass'){const c=A.ctx,s=c.createBufferSource();s.buffer=A.noise;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();s.connect(fl);fl.connect(g);g.connect(A.sfx);env(g,t,.004,v,d);s.start(t,Math.random()*.5);s.stop(t+d+.05)}
+const SFX={click:t=>tone(880,t,.05,'sine',.06),
+ pop:t=>{tone(520,t,.09,'sine',.16,900);tone(1040,t+.05,.1,'triangle',.06)},
+ drop:t=>{tone(1046,t,.07,'triangle',.1,1568);tone(1568,t+.05,.09,'sine',.05)},
+ remove:t=>tone(700,t,.12,'sine',.12,300),
+ bell:t=>{for(const o of [0,.25]){tone(2093,t+o,.7,'sine',.14);tone(2637,t+o,.5,'sine',.06);tone(4186,t+o,.25,'sine',.03)}},
+ coin:t=>{tone(1568,t,.08,'square',.05);tone(2093,t+.07,.25,'square',.05)},
+ good:t=>[523,659,784,1046].forEach((f,i)=>tone(f,t+i*.08,.35,'triangle',.14)),
+ great:t=>[523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,t+i*.07,.45,'triangle',.13)),
+ bad:t=>{tone(392,t,.22,'triangle',.14,330);tone(311,t+.18,.35,'triangle',.12,260)},
+ star:t=>{tone(1318,t,.12,'triangle',.14);tone(1760,t+.07,.25,'triangle',.12)},
+ door:t=>{tone(1318,t,.5,'sine',.1);tone(1047,t+.18,.7,'sine',.1)},
+ whoosh:t=>nz(t,.3,900,.6,.18,'bandpass'),
+ stir:t=>nz(t,.18,600,1.5,.2),
+ sizzle:t=>nz(t,.9,5000,.5,.08,'highpass'),
+ flip:t=>{nz(t,.1,900,1,.2);tone(220,t,.15,'sine',.12,440)},
+ heart:t=>[659,784,988,1318].forEach((f,i)=>tone(f,t+i*.1,.5,'sine',.12)),
+ tick:t=>tone(1200,t,.03,'square',.03)};
+const BITES=[];function loadBites(){[0,1,2].forEach(i=>loadBuf('assets/music/sfx_bite'+i+'.mp3').then(b=>BITES.push(b)).catch(()=>{}))}
+function bite(){if(!A.ctx||!BITES.length)return;const s=A.ctx.createBufferSource();s.buffer=pick(BITES);s.connect(A.sfx);s.start()}
+function sfx(n){if(n==='bite')return bite();if(A.ctx&&SFX[n])try{SFX[n](A.ctx.currentTime)}catch(e){}}
+// music
+const MUS={};let curMus=null;
+function loadBuf(url){return fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>A.ctx.decodeAudioData(ab,res,rej)))}
+function music(n){if(!A.ctx||curMus===n)return;curMus=n;const old=A.track;if(old){old.g.gain.setTargetAtTime(0,A.ctx.currentTime,.4);setTimeout(()=>{try{old.s.stop()}catch(e){}},2000)}A.track=null;
+ (MUS[n]=MUS[n]||loadBuf('assets/music/'+n+'.mp3')).then(buf=>{if(curMus!==n)return;const s=A.ctx.createBufferSource();s.buffer=buf;s.loop=true;const g=A.ctx.createGain();g.gain.value=0;s.connect(g);g.connect(A.music);s.start();g.gain.setTargetAtTime(1,A.ctx.currentTime,1);A.track={s,g}}).catch(()=>{})}
+// voice
+const voBuf={};let voSrc=null,voTok=0;
+function voLoad(k){if(voBuf[k])return voBuf[k];return voBuf[k]=loadBuf('assets/vo/'+k+'.mp3').catch(e=>{delete voBuf[k];throw e})}
+function stopVoice(){voTok++;if(voSrc){try{voSrc.onended=null;voSrc.stop()}catch(e){}voSrc=null}duck(false)}
+function playKey(k,tok){return new Promise(async res=>{if(!S.set.voice||!A.ctx||!VOK.has(k))return res(false);try{const b=await voLoad(k);if(tok!==voTok)return res(false);const s=A.ctx.createBufferSource();s.buffer=b;s.connect(A.voice);voSrc=s;duck(true);s.onended=()=>{if(voSrc===s){voSrc=null;duck(false)}res(true)};s.start();setTimeout(()=>res(true),(b.duration+1)*1000)}catch(e){res(false)}})}
+async function say(keys,gap=120){if(typeof keys==='string')keys=[keys];stopVoice();const tok=voTok;for(const k of keys){if(tok!==voTok)return false;if(typeof k==='number'){await wait(k);continue}await playKey(k,tok);if(tok!==voTok)return false;await wait(gap)}return tok===voTok}
+function sayOver(k){/* play without cancelling queue (names) */if(!S.set.voice||!A.ctx||!VOK.has(k))return;voLoad(k).then(b=>{const s=A.ctx.createBufferSource();s.buffer=b;s.connect(A.voice);s.start()}).catch(()=>{})}
+function preKeys(ks){ks.forEach(k=>VOK.has(k)&&voLoad(k).catch(()=>{}))}
+
+/* ================= FX ================= */
+function popText(txt,x,y,col){const d=document.createElement('div');d.className='pop';d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';if(col)d.style.color=col;stage.appendChild(d);setTimeout(()=>d.remove(),1300)}
+function sparks(x,y,n=16,cols=['#ffd34d','#ff7aa8','#7fd85a','#6cc4ff']){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='spark';s.style.background=pick(cols);s.style.left=x+'px';s.style.top=y+'px';stage.appendChild(s);const a=rnd(0,6.28),r=rnd(60,180);s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+60}px) scale(.2)`,opacity:0}],{duration:rnd(600,1000),easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>s.remove()}}
+function hearts(x,y,n=8){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='pop';s.textContent='❤';s.style.color='#ff5d8f';s.style.fontSize=rnd(36,64)+'px';s.style.left=(x+rnd(-90,90))+'px';s.style.top=(y+rnd(-30,30))+'px';s.style.animationDelay=rnd(0,.5)+'s';stage.appendChild(s);setTimeout(()=>s.remove(),2000)}}
+function flyImg(src,x0,y0,x1,y1,size=90,ms=550){return new Promise(res=>{const i=document.createElement('img');i.src=src;i.className='fly';Object.assign(i.style,{left:x0-size/2+'px',top:y0-size/2+'px',width:size+'px',height:size+'px',objectFit:'contain'});stage.appendChild(i);requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transitionDuration=ms+'ms';i.style.transform=`translate(${x1-x0}px,${y1-y0}px) scale(.8)`}));setTimeout(()=>{i.remove();res()},ms)})}
+async function coinsFly(n,x,y){const t=document.querySelector('#sPlay.on .pill img')||document.querySelector('.scr.on .pill img');let tx=60,ty=50;if(t){const r=t.getBoundingClientRect(),s=stage.getBoundingClientRect();tx=(r.left-s.left)/SC+24;ty=(r.top-s.top)/SC+24}
+ const k=Math.min(8,Math.max(3,Math.round(n/3)));for(let i=0;i<k;i++){setTimeout(()=>{flyImg(sp('coin'),x+rnd(-40,40),y+rnd(-30,30),tx,ty,54,600).then(()=>{sfx('coin')})},i*70)}
+ await wait(k*70+600);S.coins+=n;save();refreshHud()}
+let toastT=0;function toast(t,ms=1800){const e=$('toast');e.innerHTML=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms)}
+function hint(x,y){const h=$('hint');if(x==null){h.classList.remove('on');return}h.style.left=x+'px';h.style.top=y+'px';h.classList.add('on')}
+
+
+function modal(html){$('mBox').innerHTML=html;$('modal').classList.add('on');return $('mBox')}
+function closeModal(){$('modal').classList.remove('on')}
+function starsFly(n,x,y){for(let i=0;i<n;i++)setTimeout(()=>{flyImg(sp('star'),x,y,1500,50,70,700).then(()=>sfx('star'))},i*220);S.stars+=n;save();setTimeout(refreshHud,800)}
+
+/* ================= TITLE ================= */
+function goTitle(){stopVoice();closeModal();show('sTitle');music('m_title')}
+tap($('bPlay'),()=>{audioInit();if(limitHit())return restScreen();startMission()});
+tap($('bStory'),()=>{audioInit();storyMenu()});
+tap($('bGames'),()=>{audioInit();gamesMenu()});
+tap($('bBook'),()=>{audioInit();openBook()});
+tap($('bSet'),settings);
+function settings(){const b=modal(`<div class="title" style="font-size:54px;margin-bottom:20px">Settings</div><div id="setRows" style="display:flex;flex-direction:column;gap:18px;align-items:center"></div><button class="btn g" id="sOk" style="position:relative;margin-top:26px;width:260px;height:84px;font-size:38px">OK</button>`);
+ const R=b.querySelector('#setRows');[['music','🎵 Music'],['voice','🗣 Voices'],['names','🍎 Say item names']].forEach(([k,n])=>{const bt=el('button','btn '+(S.set[k]?'g':'w'),n+(S.set[k]?' : ON':' : OFF'));bt.style.cssText='position:relative;width:560px;height:80px;font-size:34px';tap(bt,()=>{S.set[k]=S.set[k]?0:1;save();setMusicVol();settings()});R.appendChild(bt)});
+ const lb=el('button','btn b','📅 Missions per day: '+(S.set.limit||'No limit'));lb.style.cssText='position:relative;width:560px;height:80px;font-size:32px';tap(lb,()=>{S.set.limit={0:2,2:4,4:0}[S.set.limit||0];save();settings()});R.appendChild(lb);
+ const rs=el('button','btn p','↺ Start a new game');rs.style.cssText='position:relative;width:560px;height:70px;font-size:28px';tap(rs,()=>{const c=modal(`<div class="title" style="font-size:44px">Start again? All stars will be lost.</div><div class="row" style="margin-top:30px"><button class="btn p" id="y" style="position:relative;width:240px;height:80px;font-size:34px">Yes</button><button class="btn g" id="n" style="position:relative;width:240px;height:80px;font-size:34px">No</button></div>`);tap(c.querySelector('#y'),()=>{S=JSON.parse(JSON.stringify(DEF));save();goTitle()});tap(c.querySelector('#n'),settings)});R.appendChild(rs);
+ tap(b.querySelector('#sOk'),closeModal)}
+const today=()=>new Date().toDateString();
+function limitHit(){return S.set.limit&&S.lim.date===today()&&S.lim.n>=S.set.limit}
+function restScreen(){const b=modal(`<div style="font-size:110px">🌙</div><div class="title" style="font-size:52px">Great shopping today!<br>Come back tomorrow.</div><button class="btn g" id="rOk" style="position:relative;margin-top:26px;width:260px;height:84px;font-size:38px">OK</button>`);say('n.rest');tap(b.querySelector('#rOk'),goTitle)}
+
+/* ================= MISSION ================= */
+let M=null;
+function makeMission(){if(S.mis<MISSIONS.length){const m=MISSIONS[S.mis];return {giver:m.giver,t:m.t,items:m.items.slice(),out:m.out.slice(),story:m.story}}
+ const open=SHOPORDER.filter(shopOpen);const shops=shuf(open).slice(0,Math.random()<.5?1:2);let pool=Object.values(IT).filter(x=>shops.includes(x.shop)).map(x=>x.id);
+ const items=shuf(pool).slice(0,Math.random()<.5?3:4);const out=Math.random()<.75?[pick(items)]:[];
+ return {giver:pick(Object.keys(GIVERS)),t:'Shopping list',items,out}}
+async function startMission(){closeModal();M=makeMission();M.st={};M.items.forEach(i=>M.st[i]=null);M.stars=0;M.mist=0;
+ if(M.story&&!S.stories[M.story]){S.stories[M.story]=1;save();await playStory(M.story,true)}
+ show('sMap');music('m_title');renderMap();
+ const b=modal(`<div style="display:flex;align-items:center;gap:30px;text-align:left"><img src="${sp(GSP[M.giver])}" style="height:300px"><div><div class="title" style="font-size:46px;text-align:left">${GNAME[M.giver]}: ${M.t}</div><div style="font-size:34px;margin:10px 0">Hamad, can you help me? Here is my shopping list.</div><div class="row" style="justify-content:flex-start">${M.items.map(i=>`<img src="${sp(i)}" style="width:80px;height:80px;object-fit:contain">`).join('')}</div></div></div><button class="btn g" id="mGo" style="position:relative;margin-top:20px;width:300px;height:90px;font-size:40px">Let's go!</button>`);
+ say(M.giver+'.help');tap(b.querySelector('#mGo'),()=>{closeModal();say('n.map')})}
+function renderMap(){const P=$('spots');P.innerHTML='';
+ SHOPORDER.forEach(k=>{const [x,y,w,h,sy]=MAPSPOT[k],s=SHOPS[k],open=shopOpen(k);const need=M&&M.items.filter(i=>IT[i].shop===k&&M.st[i]===null).length;
+  const d=el('div','spot'+(open?'':' lock')+(need?' need':''));Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  d.innerHTML=`<div class="sign" style="top:${sy-40}px;background:${s.col}">${s.n}</div>`+(need?`<div class="cnt" style="top:${sy+30}px">🧺 ${need}</div>`:'');
+  tap(d,()=>{if(!open){sfx('bad');toast('This shop opens later! 🔒');return}enterShop(k)});P.appendChild(d)});
+ const L=$('mlist');if(!M){L.style.display='none';return}L.style.display='block';
+ L.innerHTML=`<div class="t">${GNAME[M.giver]}'s list</div>`+M.items.map(i=>`<div class="r"><img src="${sp(i)}">${cap1(IT[i].n)}<span style="font-size:20px;color:#a06a3a;margin-left:6px">(${SHOPS[IT[i].shop].n})</span><span class="s" style="color:${M.st[i]==='ok'?'#3ea52b':'#e05050'}">${M.st[i]==='ok'?'✓':M.st[i]==='no'?'✗':''}</span></div>`).join('');
+ if(M.items.every(i=>M.st[i])){missionDone()}}
+tap($('mapHome'),goTitle);
+
+/* ================= SHOP ================= */
+let SH=null;
+function selPose(p){$('selImg').src=sp(SHOPS[SH.k].who+'_'+p)}
+function hamPose(p){$('hamImg').src=sp('hamshop_'+p)}
+function sBub(t){$('sTxt').innerHTML=t;$('sbub').classList.remove('hide')}
+function hBub(t){$('hTxt').innerHTML=t;$('hbub').classList.remove('hide')}
+function hideBubs(){$('sbub').classList.add('hide');$('hbub').classList.add('hide')}
+const W=k=>SHOPS[SH.k].who+'.'+k;
+async function enterShop(k){SH={k,cur:null,tok:0};const s=SHOPS[k];show('sShop');music('m_shop');
+ $('shBg').style.backgroundImage=`url(assets/img/${s.bg}.jpg)`;const ct=$('counter');ct.style.backgroundImage=`url(assets/img/${s.bg}.jpg)`;ct.style.top=s.cy+'px';
+ const se=$('seller');se.style.top=(s.cy-500)+'px';se.style.left=s.sx+'px';se.className='';se.style.transform='translateY(80px)';se.style.opacity=0;
+ $('shName').textContent=s.n;hamPose('idle');hideBubs();clearAct();renderList();$('bCnt').textContent=M?M.items.filter(i=>M.st[i]==='ok').length:0;
+ await wait(50);se.style.opacity=1;se.style.transform='none';selPose('h');sfx('door');sBub('Good morning! Welcome!');await say([W('hello')]);selPose('n');$('seller').className='idle';
+ nextStep()}
+tap($('shMap'),()=>{stopVoice();clearAct();show('sMap');music('m_title');renderMap()});
+tap($('sRep'),()=>{if(SH&&SH.lastS)say(SH.lastS)});
+function renderList(){const R=$('lrows');R.innerHTML='';if(!M)return;
+ M.items.forEach(i=>{const it=IT[i],here=it.shop===SH.k,st=M.st[i];const d=el('div','li'+(here?'':' other')+(st?' done '+st:'')+(SH.cur===i?' cur':''));
+  d.innerHTML=`<img src="${sp(i)}"><span class="nm">${cap1(it.n)}</span><span class="bx">${st==='ok'?'✓':st==='no'?'✗':''}</span>`;
+  tap(d,()=>{if(S.set.names)sayOver('n.name.'+i);if(!here){toast(`That is at the ${SHOPS[it.shop].n}!`,1600);say('n.wrongshop');return}if(st||SH.busy)return;startItem(i)});R.appendChild(d)})}
+function nextStep(){if(!M)return;const left=M.items.filter(i=>IT[i].shop===SH.k&&M.st[i]===null);renderList();clearAct();
+ if(!left.length){const A=$('act');A.classList.add('on');A.innerHTML=`<div class="lbl">You have got everything from this shop!</div>`;const b=el('button','btn g choice','🗺 Back to the map');tap(b,()=>{stopVoice();show('sMap');music('m_title');renderMap()});A.appendChild(b);say(['n.allshop']);selPose('h');return}
+ const A=$('act');A.classList.add('on');A.innerHTML=`<div class="lbl">👈 Tap an item on your shopping list.</div>`;hint(250,170+ M.items.indexOf(left[0])*68)}
+function clearAct(){const A=$('act');A.classList.remove('on');A.innerHTML='';A.style.height='';$('tray').classList.remove('on');$('ptag').classList.remove('on');hint()}
+// step 1: build question
+function startItem(i){hint();SH.cur=i;SH.mist=0;renderList();hideBubs();selPose('n');const it=IT[i];
+ const words=['Have','you','got','any',it.q+'?'];const distract=pick(['Has','some']);const tiles=shuf(words.concat([distract]));let k=0;
+ const A=$('act');A.classList.add('on');A.innerHTML=`<div class="lbl">Ask the seller. Tap the words in order.</div><div class="row" id="slots"></div><div class="row" id="tiles"></div>`;
+ const SL=A.querySelector('#slots'),TL=A.querySelector('#tiles');words.forEach(()=>SL.appendChild(el('div','slot','')));
+ tiles.forEach(w=>{const t=el('div','tile',w);t.addEventListener('click',async()=>{unlockAudio();if(t.classList.contains('used'))return;
+   if(w===words[k]){t.classList.add('used');SL.children[k].textContent=w;SL.children[k].classList.add('f');k++;sfx('pop');
+    if(k===words.length){SH.busy=true;sfx('good');await askHave(i)}}
+   else{SH.mist++;M.mist++;sfx('bad');t.classList.remove('bad');void t.offsetWidth;t.classList.add('bad');if(w==='Has')toast('We say: Have <b>you</b> got…?',1600);if(w==='some')toast('In questions we say <b>any</b>.',1600)}});TL.appendChild(t)});
+ if(S.mis<1&&!S.seenAsk){S.seenAsk=1;save();say('n.ask')}}
+async function askHave(i){const it=IT[i];clearAct();hamPose('think');hBub(`Have you got any ${it.q}?`);await say('hamad.have.'+i);if(!SH)return;
+ const out=M.out.includes(i);selPose(out?'s':'h');$('seller').className='hop';
+ const t=out?`Sorry, I haven't got any ${it.q} today.`:`Yes, I have got some ${it.q}.`;sBub(t);SH.lastS=W((out?'no.':'yes.')+i);await say(SH.lastS);$('seller').className='idle';
+ if(out){selPose('s');return tickStep(i,'no')}selPose('n');politeStep(i)}
+// step 2: polite
+function politeStep(i){const it=IT[i];const A=$('act');A.classList.add('on');A.innerHTML=`<div class="lbl">Choose the polite way to ask.</div><div class="row" id="pc"></div>`;
+ const opts=shuf([[`Can I have ${it.buy}, please?`,1],[`Give me ${it.buy}!`,0]]);
+ opts.forEach(([t,ok])=>{const b=el('button','btn '+(ok?'b':'b')+' choice',t);b.style.fontSize=t.length>40?'28px':'34px';b.addEventListener('click',async()=>{unlockAudio();if(SH.lock)return;
+   if(!ok){SH.mist++;M.mist++;sfx('bad');selPose('s');sBub('Please ask nicely.');SH.lastS=W('nice');await say(SH.lastS);selPose('n');b.disabled=true;return}
+   SH.lock=true;clearAct();hamPose('happy');hBub(`Can I have ${it.buy}, please?`);await say('hamad.can.'+i);selPose('h');sBub('Of course! Here you are.');SH.lastS=W('ofc');await say(SH.lastS);SH.lock=false;priceStep(i)});$('act').querySelector('#pc').appendChild(b)});
+ say('n.polite')}
+// step 3: price
+function priceStep(i){const it=IT[i];const A=$('act');A.classList.add('on');const q=it.kg?'How much is a kilo?':'How much is it?';
+ A.innerHTML=`<div class="lbl">Ask about the price.</div>`;const b=el('button','btn g choice','💬 '+q);A.appendChild(b);
+ tap(b,async()=>{clearAct();hBub(q);await say(it.kg?'hamad.howkilo':'hamad.howmuch');const pw=fmt(it.p);sBub(`It is for ${pw}.`);SH.lastS=W('price.'+it.p);selPose('n');await say(SH.lastS);payStep(i)})}
+// step 4: pay
+function payStep(i){const it=IT[i];const A=$('act');A.classList.add('on');hideBubs();
+ A.innerHTML=`<div class="lbl" id="payL">Pay <b>${fmt(it.p)}</b>. Tap the money to put it on the counter.</div><div class="row" id="wal"></div><div class="row"><button class="btn w choice" id="pClr" style="height:64px;font-size:28px">↩ Take back</button><button class="btn g choice" id="pPay" style="height:64px;font-size:30px">✔ Pay</button></div>`;
+ A.style.height='280px';const T=$('tray');T.innerHTML='';T.classList.add('on');const P=$('ptag');P.textContent='Price: '+fmt(it.p);P.classList.add('on');
+ let put=[];const WL=A.querySelector('#wal');
+ const total=()=>put.reduce((a,b)=>a+b,0);
+ const upd=()=>{A.querySelector('#payL').innerHTML=`Pay <b>${fmt(it.p)}</b>. On the counter: <b style="color:${total()===it.p?'#3ea52b':total()>it.p?'#2b86e0':'#c2560e'}">${fmt(total())}</b>`};
+ MONEY.forEach(m=>{const d=el('div','money '+(m.n?'note':'coin'),`<img src="${sp(m.i)}"><small>${m.l}</small>`);d.dataset.v=m.v;tap(d,()=>{if(put.length>=12)return;put.push(m.v);sfx('coin');const c=el('div','money '+(m.n?'note':'coin'),d.innerHTML);c.dataset.v=m.v;tap(c,()=>{const ix=put.indexOf(m.v);if(ix>=0)put.splice(ix,1);c.remove();upd()});T.appendChild(c);upd()});WL.appendChild(d)});
+ tap(A.querySelector('#pClr'),()=>{put=[];T.innerHTML='';upd()});
+ tap(A.querySelector('#pPay'),async()=>{const tt=total();if(!tt)return;
+  if(tt<it.p){SH.mist++;M.mist++;sfx('bad');selPose('s');sBub('Sorry, that is not enough money.');SH.lastS=W('more');await say(SH.lastS);selPose('n');return}
+  A.style.height='';clearAct();hBub('Here you are.');await say('hamad.here');sfx('coin');
+  if(tt>it.p){selPose('h');sBub(`Thank you! Here is your change: ${fmt(tt-it.p)}.`);SH.lastS=W('change');await say(SH.lastS)}else{selPose('h');sBub('Thank you! Have a nice day!');SH.lastS=W('thanks');await say(SH.lastS)}
+  await flyImg(sp(i),800,400,1505,160,120,600);sfx('bite');$('bCnt').textContent=+$('bCnt').textContent+1;if(!S.book.includes(i)){S.book.push(i);save()}
+  tickStep(i,'ok')});upd();say('n.pay')}
+// step 5: tick
+function tickStep(i,ans){const A=$('act');A.classList.add('on');A.innerHTML=`<div class="lbl">Did you get ${IT[i].n}? Tick your list.</div><div class="row"><button class="btn g choice" id="tY">✓ Yes</button><button class="btn p choice" id="tN">✗ No</button></div>`;
+ say('n.tick');const go=async v=>{if(v!==ans){SH.mist++;M.mist++;sfx('bad');toast('Listen again! 👂',1400);if(SH.lastS)say(SH.lastS);return}
+  M.st[i]=ans;sfx(ans==='ok'?'good':'pop');const st=Math.max(1,3-Math.min(2,SH.mist));M.stars+=st;starsFly(st,400,300);
+  hamPose('happy');$('ham').className='hop';setTimeout(()=>$('ham').className='',600);SH.cur=null;SH.busy=false;hideBubs();await wait(500);if(SH)nextStep()};
+ tap(A.querySelector('#tY'),()=>go('ok'));tap(A.querySelector('#tN'),()=>go('no'))}
+
+async function missionDone(){if(!M||M.done)return;M.done=true;const g=M.giver;await wait(500);
+ const max=M.items.length*3,r=M.stars/max,rate=r>=.85?3:r>=.6?2:1;
+ const b=modal(`<img src="${sp(GSP[g])}" style="height:220px"><div class="title" style="font-size:54px">Mission complete!</div><div class="row" style="margin:10px 0">${[1,2,3].map(i=>`<img src="${sp('star')}" style="width:110px;${i>rate?'filter:grayscale(1) opacity(.35)':''}">`).join('')}</div><div class="row">${M.items.map(i=>`<div style="position:relative"><img src="${sp(i)}" style="width:80px;height:80px;object-fit:contain"><b style="position:absolute;right:-6px;top:-10px;font-size:34px;color:${M.st[i]==='ok'?'#3ea52b':'#e05050'}">${M.st[i]==='ok'?'✓':'✗'}</b></div>`).join('')}</div><div class="row" id="eb" style="margin-top:20px"></div>`);
+ sfx('great');sparks(800,300,30);
+ S.mis++;if(S.set.limit){if(S.lim.date!==today())S.lim={date:today(),n:0};S.lim.n++}save();
+ const nowOpen=SHOPORDER[S.mis];const eb=b.querySelector('#eb');
+ const btn=(t,c,f)=>{const x=el('button','btn '+c,t);x.style.cssText='position:relative;width:320px;height:92px;font-size:36px';tap(x,f);eb.appendChild(x)};
+ btn('🎮 Bonus game','b',()=>{closeModal();playGame(['who','fix','blend','tags'][S.games++%4],true)});
+ btn('▶ Next mission','g',()=>{if(limitHit())return restScreen();startMission()});M=null;
+ await say([g+'.thanks','n.star'+rate]);
+ if(nowOpen&&S.mis<=4){await wait(300);toast(`New shop: ${SHOPS[nowOpen].n}!`,2400);say('n.newshop')}}
+
+/* ================= STORIES ================= */
+function storyMenu(){show('sGame');music('m_title');$('gHdr').textContent='Stories';const G=$('gArea');G.innerHTML='';
+ Object.entries(STORIES).forEach(([n,s])=>{const d=el('div','titem',`<div style="height:150px;border-radius:16px;background:url(assets/img/${s.bg}.jpg) center/cover"></div><div style="font-size:28px;font-weight:700;margin-top:8px">${s.t}</div>`);d.style.width='330px';tap(d,()=>playStory(+n,false));G.appendChild(d)})}
+async function playStory(n,inMission){const s=STORIES[n];show('sStory');music('m_title');$('stBg').style.backgroundImage=`url(assets/img/${s.bg}.jpg)`;const C=$('stChars');C.innerHTML='';
+ const els={};s.chars.forEach(([id,spn,x])=>{const d=el('div','sc dim');d.style.left=x+'px';d.innerHTML=`<img src="${sp(spn==='hamad'?'hamshop_idle':spn+'_n')}">`;C.appendChild(d);els[id]=[d,spn]});
+ const keys=Object.keys(LINES).filter(k=>k.startsWith('st'+n+'.')).sort();preKeys(keys);
+ let skip=false,i=0;const sk=$('stSkip'),rp=$('stRep');
+ sk.onclick=()=>{skip=true;stopVoice()};rp.onclick=()=>{i=Math.max(0,i-1);stopVoice()};
+ await say('n.story');
+ for(i=0;i<keys.length&&!skip;i++){const k=keys[i],[role,txt]=LINES[k];const t=txt.replace(/\[[^\]]*\]\s*/g,'');
+  Object.values(els).forEach(([d])=>{d.classList.add('dim');d.classList.remove('talk')});
+  if(role==='narrator'){$('stBub').classList.add('hide');const N=$('stNar');N.style.display='block';N.textContent=t}
+  else{$('stNar').style.display='none';const e=els[role];if(e){e[0].classList.remove('dim');e[0].classList.add('talk');const im=e[0].querySelector('img');im.src=sp(e[1]==='hamad'?'hamshop_happy':e[1]+'_h')}
+   $('stName').textContent={noura:'Noura',mariam:'Mum',grocer:'Grocer',reem:'Reem',fahad:'Fahad',bader:'Baker',hamad:'Hamad',dad:'Dad',fishseller:'Fish seller',festseller:'Seller'}[role]||role;$('stTxt').textContent=t;$('stBub').classList.remove('hide')}
+  const tok=voTok;await say(k,250);if(skip)break;if(voTok!==tok+1&&i>0){}
+  if(els[role]){const im=els[role][0].querySelector('img');im.src=sp(els[role][1]==='hamad'?'hamshop_idle':els[role][1]+'_n')}}
+ $('stBub').classList.add('hide');$('stNar').style.display='none';
+ await quiz(n);if(!inMission)storyMenu()}
+function quiz(n){return new Promise(async res=>{const qs=QUIZ[n]||[];let qi=0;say('n.quiz');
+ const next=()=>{if(qi>=qs.length){closeModal();return res()}const q=qs[qi];
+  const b=modal(`<div class="title" style="font-size:30px;color:#a06a3a">Question ${qi+1} of ${qs.length}</div><div style="font-size:46px;font-weight:700;margin:20px 0">${q.q}</div><div class="row" id="qo"></div><button class="ibtn" id="qr" style="right:20px;top:20px">🔊</button>`);
+  say(q.k);tap(b.querySelector('#qr'),()=>say(q.k));
+  q.o.forEach((o,j)=>{const x=el('button','btn '+(['b','p','g'][j%3])+' qopt',(q.o.length>2?'abc'[j]+'. ':'')+o);x.addEventListener('click',async()=>{unlockAudio();if(j===q.a){sfx('great');sparks(800,450,20);S.stars++;save();await say('n.great');qi++;next()}else{sfx('bad');x.disabled=true;say('n.try')}});b.querySelector('#qo').appendChild(x)})};next()})}
+tap($('stRep'),()=>{});
+
+/* ================= GAMES ================= */
+function gamesMenu(){show('sGame');music('m_title');$('gHdr').textContent='Games';const G=$('gArea');G.innerHTML='';
+ [['who','👧👦 Who has got it?'],['fix','✏️ Fix the sentence'],['blend','🔤 Sound Blender'],['tags','🏷 Price tags']].forEach(([k,t])=>{const b=el('button','btn '+{who:'b',fix:'p',blend:'g',tags:''}[k],t);b.style.cssText='position:relative;display:block;width:700px;height:110px;font-size:44px;margin:26px auto';tap(b,()=>playGame(k,false));G.appendChild(b)})}
+tap($('gHome'),goTitle);
+function gameDone(fromMission,coins){sfx('great');sparks(800,400,30);say('n.super');const b=modal(`<div style="font-size:100px">🏆</div><div class="title" style="font-size:54px">Super!</div><button class="btn g" id="gOk" style="position:relative;margin-top:20px;width:320px;height:92px;font-size:38px">${fromMission?'▶ Next mission':'OK'}</button>`);
+ tap(b.querySelector('#gOk'),()=>{closeModal();if(fromMission){if(limitHit())return restScreen();startMission()}else gamesMenu()})}
+function playGame(k,fm){show('sGame');music('m_shop');({who:gWho,fix:gFix,blend:gBlend,tags:gTags})[k](fm)}
+// who has got it
+function gWho(fm){$('gHdr').textContent='Who has got it?';const G=$('gArea');let r=0;const N=6;say('n.who');
+ const round=()=>{if(r>=N)return gameDone(fm);const [wn,wi]=pick(WHO),sub=pick(['noura','fahad','they']),yes=Math.random()<.5;
+  const subj=sub==='they'?'They':cap1(sub),has=sub==='they'?'have':'has',hasnt=sub==='they'?"haven't":"hasn't",wrong=sub==='they'?'has':'have';
+  const right=yes?`${subj} ${has} got some ${wn}.`:`${subj} ${hasnt} got any ${wn}.`;
+  const opts=shuf([[right,1],[yes?`${subj} ${wrong} got some ${wn}.`:`${subj} ${sub==='they'?"hasn't":"haven't"} got any ${wn}.`,0],[yes?`${subj} ${hasnt} got any ${wn}.`:`${subj} ${has} got some ${wn}.`,0]]);
+  const ppl=sub==='they'?['noura_h','fahad_h']:[sub+'_h'];
+  G.innerHTML=`<div style="font-size:28px;color:#7a3e10">Round ${r+1} of ${N}</div><div id="whoCard"><div class="pp">${ppl.map(p=>`<img src="${sp(p)}">`).join('')}</div><div class="it"><img src="${sp(wi)}"><b style="background:${yes?'#3ea52b':'#e05050'}">${yes?'✓':'✗'}</b></div></div>`;
+  opts.forEach(([t,ok])=>{const b=el('button','btn w opt',t);b.addEventListener('click',async()=>{unlockAudio();if(ok){sfx('good');b.className='btn g opt';S.stars++;save();await say(`n.who.${sub}.${wn}.${yes?'y':'n'}`);r++;round()}else{sfx('bad');b.disabled=true;say('n.try')}});G.appendChild(b)})};round()}
+// fix the sentence
+function gFix(fm){$('gHdr').textContent='Fix the sentence!';const G=$('gArea');const set=shuf(FIX.map((t,i)=>[t,i])).slice(0,4);let r=0;say('n.fix');
+ const round=()=>{if(r>=set.length)return gameDone(fm);const [sent,si]=set[r];const mark=sent.slice(-1);const words=sent.slice(0,-1).split(' ');
+  const low=words.map(w=>NAMES.includes(w.replace(',',''))&&w!=='I'?w.toLowerCase():w==='I'?'i':w.toLowerCase());
+  const needCap=words.map((w,j)=>j===0||NAMES.includes(w.replace(',','')));let k=0;
+  G.innerHTML=`<div style="font-size:30px;color:#7a3e10" id="fStep">1. Put the words in order.</div><div id="fLine"></div><div id="fT"></div><div class="row" id="fM" style="margin-top:10px"></div>`;
+  const L=G.querySelector('#fLine'),T=G.querySelector('#fT');say('n.order');
+  shuf(low.map((w,j)=>[w,j])).forEach(([w,j])=>{const t=el('div','ftile',w);t.addEventListener('click',()=>{unlockAudio();if(t.classList.contains('used'))return;if(w===low[k]){t.classList.add('used');const s=el('span','',w);s.dataset.j=k;L.appendChild(s);k++;sfx('pop');if(k===low.length)capStep()}else{sfx('bad');t.classList.remove('bad');void t.offsetWidth;t.classList.add('bad')}});T.appendChild(t)});
+  const capStep=()=>{T.innerHTML='';G.querySelector('#fStep').textContent='2. Tap the words that need a capital letter.';L.classList.add('capmode');say('n.cap');let left=needCap.filter(Boolean).length;
+   L.querySelectorAll('span').forEach(s=>{s.addEventListener('click',()=>{unlockAudio();const j=+s.dataset.j;if(s.dataset.ok)return;if(needCap[j]){s.dataset.ok=1;s.innerHTML=`<b class="cap">${words[j][0]}</b>${words[j].slice(1)}`;sfx('pop');if(--left===0){L.classList.remove('capmode');markStep()}}else{sfx('bad');s.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})}})})};
+  const markStep=()=>{G.querySelector('#fStep').textContent='3. Full stop or question mark?';say('n.mark');const MK=G.querySelector('#fM');
+   [['.','Full stop .'],['?','Question mark ?']].forEach(([m,t])=>{const b=el('button','btn '+(m==='.'?'b':'p')+' choice',t);b.addEventListener('click',async()=>{unlockAudio();if(m===mark){sfx('great');const s=el('span','mk',m);s.style.margin='0';L.appendChild(s);MK.innerHTML='';S.stars++;save();await say('n.fix.'+si);await wait(400);r++;round()}else{sfx('bad');b.disabled=true;say('n.try')}});MK.appendChild(b)})}};round()}
+// sound blender
+function gBlend(fm){$('gHdr').textContent='Sound Blender!';$('gBg').style.background='url(assets/img/bg_fruit.jpg) center/cover';const G=$('gArea');G.innerHTML='';say('n.blend');
+ const keys=['oo','ue','ai'],pos={oo:230,ue:650,ai:1070};let sel=null,left=0;
+ keys.forEach(k=>{const d=el('div','');Object.assign(d.style,{position:'absolute',left:pos[k]+'px',bottom:'30px',width:'300px',height:'230px',borderRadius:'30px',background:'rgba(255,255,255,.85)',boxShadow:'0 8px 0 #c9a77a',cursor:'pointer'});d.innerHTML=`<div style="font-size:90px;font-weight:800;color:#e2508f">${k}</div><div style="font-size:26px;color:#7a3e10">${{oo:'book',ue:'glue',ai:'rain'}[k]}</div>`;d.addEventListener('click',()=>{unlockAudio();if(sel)drop(sel,k);else say('n.'+k)});G.appendChild(d)});
+ const list=shuf(keys.flatMap(k=>shuf(BLEND[k]).slice(0,3).map(w=>({k,w:w[0],img:w[1]}))));left=list.length;preKeys(list.map(x=>'n.w.'+x.w));
+ list.forEach((it,i)=>{const d=el('div','');Object.assign(d.style,{position:'absolute',left:(60+(i%5)*300)+'px',top:(30+Math.floor(i/5)*170)+'px',width:'260px',height:'150px',background:'#fff',borderRadius:'24px',boxShadow:'0 6px 0 #d8b98c',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:'10px',transition:'all .3s'});
+  d.innerHTML=(it.img?`<img src="${sp(it.img)}" style="width:100px;height:100px;object-fit:contain">`:'')+`<span style="font-size:44px;font-weight:800;color:#4a2a12">${it.w}</span>`;d._it=it;
+  d.addEventListener('click',()=>{unlockAudio();G.querySelectorAll('[data-s]').forEach(x=>{x.style.boxShadow='0 6px 0 #d8b98c';delete x.dataset.s});sel=d;d.dataset.s=1;d.style.boxShadow='0 0 0 6px #ffd34d';say('n.w.'+it.w)});G.appendChild(d)});
+ async function drop(d,k){const it=d._it;sel=null;if(it.k===k){left--;sfx('good');d.style.transform='scale(.2)';d.style.opacity=0;sparks(pos[k]+150,700,14);setTimeout(()=>d.remove(),300);S.stars++;save();if(!left){await wait(600);$('gBg').style.background='linear-gradient(#ffe2a8,#ffc27a)';gameDone(fm)}}else{sfx('bad');d.style.boxShadow='0 6px 0 #d8b98c';delete d.dataset.s;say('n.try')}}}
+// price tags
+function gTags(fm){$('gHdr').textContent='Price tags';const G=$('gArea');const items=shuf(Object.values(IT).filter(x=>shopOpen(x.shop))).slice(0,4);let sel=null,left=4;say('n.tags');
+ G.innerHTML=`<div style="font-size:30px;color:#7a3e10">My online shop: tap a tag, then tap the right item.</div><div id="tgI" style="margin-top:10px"></div><div id="tgT" style="margin-top:14px"></div>`;
+ const I=G.querySelector('#tgI'),T=G.querySelector('#tgT');
+ items.forEach(it=>{const d=el('div','titem',`<img src="${sp(it.id)}"><div class="slotT">?</div>`);d.addEventListener('click',async()=>{unlockAudio();if(!sel||d.dataset.ok)return;if(sel._id===it.id){d.dataset.ok=1;d.classList.add('okk');d.querySelector('.slotT').textContent=sel.textContent;sel.classList.add('used');sel=null;sfx('good');S.stars++;save();await say(['n.name.'+it.id,'n.price.'+it.p]);if(--left===0)gameDone(fm)}else{sfx('bad');say('n.try')}});I.appendChild(d)});
+ shuf(items).forEach(it=>{const t=el('div','tg',`${cap1(it.n)} · ${fmt(it.p)}`);t._id=it.id;t.addEventListener('click',()=>{unlockAudio();T.querySelectorAll('.tg').forEach(x=>x.classList.remove('sel'));sel=t;t.classList.add('sel')});T.appendChild(t)})}
+
+/* ================= BOOK ================= */
+let bookCat='all';
+function openBook(){show('sBook');music('m_title');say('n.book');renderBook()}
+function renderBook(){const T=$('bkTabs');T.innerHTML='';[['all','All'],...SHOPORDER.map(k=>[k,SHOPS[k].n])].forEach(([k,n])=>{const t=el('div','tab'+(bookCat===k?' on':''),n);tap(t,()=>{bookCat=k;renderBook()});T.appendChild(t)});
+ const G=$('bkGrid');G.innerHTML='';const all=Object.values(IT);$('bkCount').textContent=`🧺 ${all.filter(x=>S.book.includes(x.id)).length}/${all.length}`;
+ all.filter(x=>bookCat==='all'||x.shop===bookCat).forEach(x=>{const has=S.book.includes(x.id);const d=el('div','card'+(has?'':' lock'),`<img src="${sp(x.id)}"><div class="n" style="font-size:22px">${has?cap1(x.n):'?'}</div>${has?`<div style="font-size:20px;color:#c2560e;font-weight:700">${fmt(x.p)}</div>`:''}`);
+  tap(d,()=>{if(!has){toast('Buy it in a shop to collect it!',1600);return}say(['n.name.'+x.id,'n.price.'+x.p])});G.appendChild(d)})}
+tap($('bkBack'),goTitle);
+
+/* ================= BOOT ================= */
+const IMGS=[...Object.values(SHOPS).map(s=>'assets/img/'+s.bg+'.jpg'),'assets/img/bg_map.jpg','assets/img/bg_title.jpg',...Object.keys(IT).map(sp),
+ ...['grocer','bader','fishseller','festseller','cashier','noura','mariam','reem','fahad'].flatMap(c=>['n','h','s'].map(p=>sp(c+'_'+p))),...['dad_n','dad_h','hamshop_idle','hamshop_happy','hamshop_think','basket','star','book','hook','wood','glue','tissue','clue','rain','train','snail'].map(sp)];
+(async()=>{let n=0;const bar=$('lbar').firstElementChild;await Promise.all(IMGS.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{n++;bar.style.width=(n/IMGS.length*100)+'%';r()};i.src=u})));
+ $('lmsg').textContent='Ready!';$('lgo').style.display='block';tap($('lgo'),()=>{audioInit();$('load').style.display='none';goTitle();say('n.title')})})();
+</script>
+</body>
+</html>
