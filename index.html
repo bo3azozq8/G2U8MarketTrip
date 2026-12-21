@@ -189,13 +189,17 @@ img{-webkit-user-drag:none;pointer-events:none}
 #tSub{position:absolute;left:0;right:0;top:150px;text-align:center;font-size:38px;color:#fff;font-weight:600;text-shadow:0 3px 0 #7a3e10,0 0 12px rgba(0,0,0,.5)}
 #tMade{position:absolute;left:0;right:0;margin:auto;width:max-content;padding:4px 22px;border-radius:20px;background:rgba(122,62,16,.55);top:206px;font-size:28px;color:#fff;font-weight:700}
 </style>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Market Trip">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon.png">
 </head>
 <body>
 <div id="wrap"><div id="stage">
 <div id="load"><div class="title" style="font-size:72px">Hamad's Market Trip</div><div id="lbar"><i></i></div><div id="lmsg" style="font-size:30px;color:#a06a3a">Loading…</div>
 <button class="btn g" id="lgo" style="position:relative;display:none;width:340px;height:110px;font-size:52px">▶ Start</button></div>
 
-<div class="scr" id="sTitle"><div class="bg" style="background-image:url(assets/img/bg_title.jpg)"></div>
+<div class="scr" id="sTitle"><button class="ibtn" id="bFull" style="right:24px;top:20px;width:90px;height:90px;font-size:44px;z-index:5">⛶</button><div class="bg" style="background-image:url(assets/img/bg_title.jpg)"></div>
  <div id="tTitle">Hamad's Market Trip</div><div id="tSub">Unit 8 · At The Market</div><div id="tMade">Made by: Saud AlHoli</div>
  <button class="btn g" id="bPlay" style="left:80px;top:300px;width:400px;height:116px;font-size:56px">▶ Play</button>
  <button class="btn b" id="bStory" style="left:80px;top:440px;width:400px;height:92px;font-size:38px">📖 Stories</button>
@@ -578,6 +582,15 @@ const IMGS=[...Object.values(SHOPS).map(s=>'assets/img/'+s.bg+'.jpg'),'assets/im
  ...['grocer','bader','fishseller','festseller','cashier','noura','mariam','reem','fahad'].flatMap(c=>['n','h','s'].map(p=>sp(c+'_'+p))),...['dad_n','dad_h','hamshop_idle','hamshop_happy','hamshop_think','basket','star','book','hook','wood','glue','tissue','clue','rain','train','snail'].map(sp)];
 (async()=>{let n=0;const bar=$('lbar').firstElementChild;await Promise.all(IMGS.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{n++;bar.style.width=(n/IMGS.length*100)+'%';r()};i.src=u})));
  $('lmsg').textContent='Ready!';$('lgo').style.display='block';tap($('lgo'),()=>{audioInit();$('load').style.display='none';goTitle();say('n.title')})})();
+
+/* ===== full screen ===== */
+(function(){const d=document.documentElement;const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function fullHelp(){const b=modal(`<div class="title" style="font-size:46px;margin-bottom:16px">Full screen</div><div style="font-size:34px;line-height:1.5;text-align:right;direction:rtl">للعب بملء الشاشة على الآيباد أو الآيفون:<br>١. افتح اللعبة في Safari<br>٢. اضغط زر المشاركة ⬆️<br>٣. اختر «إضافة إلى الشاشة الرئيسية»<br>٤. افتح اللعبة من أيقونتها</div><button class="btn g" id="fOk" style="position:relative;margin-top:24px;width:240px;height:80px;font-size:36px">OK</button>`);tap(b.querySelector('#fOk'),closeModal)}
+const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+const B=document.getElementById('bFull');if(standalone)B.style.display='none';
+tap(B,()=>{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+ const f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return fullHelp();try{const r=f.call(d);if(r&&r.catch)r.catch(fullHelp)}catch(e){fullHelp()}});
+addEventListener('fullscreenchange',()=>setTimeout(fit,50));addEventListener('webkitfullscreenchange',()=>setTimeout(fit,50));})();
 </script>
 </body>
 </html>
